@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ck3-bg: #0f1117;
+  --ck3-panel: #171b24;
+  --ck3-elevated: #1e2433;
+  --ck3-border: #2a3142;
+  --ck3-gold: #d4af37;
+  --ck3-gold-bright: #e8c962;
+  --ck3-gold-dim: #8c7224;
+  --ck3-text: #e8e2d5;
+  --ck3-muted: #9aa3b2;
+  --ck3-success: #2ea043;
+  --ck3-danger: #d94848;
+  --ck3-warning: #d99b26;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--ck3-bg);
+    color: var(--ck3-text);
+    font-family: "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  * {
+    border-color: var(--ck3-border);
+  }
+}
+
+/* Dark Royal Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d0f15;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f384d;
+  border-radius: 4px;
+  border: 2px solid #0d0f15;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #485470;
+}
+
+::-webkit-scrollbar-corner {
+  background: #0d0f15;
+}
+
+@layer components {
+  .ck3-panel {
+    @apply bg-[#171b24] border border-[#2a3142] rounded-lg;
+  }
+
+  .ck3-card {
+    @apply bg-[#1b202b] border border-[#2a3142] rounded-lg transition-colors;
+  }
+
+  .ck3-input {
+    @apply w-full bg-[#10131a] border border-[#2a3142] rounded-md px-2.5 py-1.5 text-sm text-[#e8e2d5] placeholder-[#5e687a]
+      focus:outline-none focus:border-[#d4af37] focus:ring-1 focus:ring-[#d4af37]/40 transition-colors;
+  }
+
+  .ck3-textarea {
+    @apply w-full bg-[#10131a] border border-[#2a3142] rounded-md px-2.5 py-2 text-xs font-mono text-[#e8e2d5] placeholder-[#5e687a]
+      focus:outline-none focus:border-[#d4af37] focus:ring-1 focus:ring-[#d4af37]/40 transition-colors leading-relaxed resize-y;
+  }
+
+  .ck3-select {
+    @apply bg-[#10131a] border border-[#2a3142] rounded-md px-2.5 py-1.5 text-sm text-[#e8e2d5]
+      focus:outline-none focus:border-[#d4af37] focus:ring-1 focus:ring-[#d4af37]/40 transition-colors;
+  }
+
+  .ck3-btn-gold {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium
+      bg-gradient-to-b from-[#d4af37] to-[#b59124] text-[#0f1117] border border-[#e6c864]/60
+      hover:from-[#e3c252] hover:to-[#c49f2c] active:from-[#b59124] active:to-[#9c7b19]
+      disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm;
+  }
+
+  .ck3-btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium
+      bg-[#1e2433] text-[#e8e2d5] border border-[#2a3142]
+      hover:bg-[#272f42] hover:border-[#3c4660]
+      disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+
+  .ck3-btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium
+      bg-[#381b1e] text-[#f28b8b] border border-[#6e2d33]
+      hover:bg-[#4c2226] hover:border-[#8f3b43]
+      disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+
+  .ck3-btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-md text-sm
+      text-[#9aa3b2] hover:text-[#e8e2d5] hover:bg-[#1e2433]
+      disabled:opacity-50 disabled:cursor-not-allowed transition-colors;
+  }
+
+  .ck3-badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium border;
+  }
+
+  .ck3-badge-gold {
+    @apply ck3-badge bg-[#d4af37]/15 text-[#e8c962] border-[#d4af37]/35;
+  }
+
+  .ck3-badge-emerald {
+    @apply ck3-badge bg-emerald-500/15 text-emerald-300 border-emerald-500/35;
+  }
+
+  .ck3-badge-crimson {
+    @apply ck3-badge bg-rose-500/15 text-rose-300 border-rose-500/35;
+  }
+
+  .ck3-badge-amber {
+    @apply ck3-badge bg-amber-500/15 text-amber-300 border-amber-500/35;
+  }
+
+  .ck3-badge-slate {
+    @apply ck3-badge bg-[#232a3a] text-[#b4bccb] border-[#343d52];
+  }
+
+  .ck3-label {
+    @apply block text-xs font-medium text-[#b4bccb] mb-1;
+  }
+
+  .ck3-section-title {
+    @apply text-xs font-semibold uppercase tracking-wider text-[#d4af37] flex items-center gap-2;
+  }
+}
+
+/* Crisp subtle gold radial top ambient glow */
+.ck3-ambient-header {
+  background: radial-gradient(ellipse at 50% -40%, rgba(212, 175, 55, 0.08), transparent 70%);
+}
+
+/* Toast animations */
+@keyframes ck3-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ck3-toast-enter {
+  animation: ck3-slide-in 180ms ease-out forwards;
+}
+
+/* Selection highlight */
+::selection {
+  background: rgba(212, 175, 55, 0.28);
+  color: #f6f1e6;
+}
