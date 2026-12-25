@@ -178,7 +178,10 @@ export const App: React.FC = () => {
   const handleOpenFolder = useCallback(
     async (targetPath: string) => {
       try {
-        await window.ck3Api.openInExplorer(targetPath);
+        const ok = await window.ck3Api.openInExplorer(targetPath);
+        if (!ok) {
+          toast.warning('打开目录失败', `路径不存在或无法打开：${targetPath}`);
+        }
       } catch (err) {
         toast.error('打开目录失败', normalizeError(err));
       }

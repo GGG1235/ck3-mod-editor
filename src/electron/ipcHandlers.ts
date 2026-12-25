@@ -202,9 +202,25 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(
     IPC_CHANNELS.OPEN_IN_EXPLORER,
     async (_event, targetPath: string): Promise<boolean> => {
+      if (!targetPath || !targetPath.trim()) {
+        return false;
+      }
       const resolved = path.resolve(targetPath);
       if (!fs.existsSync(resolved)) {
-        return false;
+        const modsDir = path.resolve(loadSettings().modsDirectory);
+        const normResolved = resolved.toLowerCase();
+        const normModsDir = modsDir.toLowerCase();
+        const isModsDirOrChild =
+          normResolved === normModsDir ||
+          (normResolved.startsWith(normModsDir + path.sep) && path.extname(resolved) === '');
+        if (!isModsDirOrChild) {
+          return false;
+        }
+        try {
+          fs.mkdirSync(resolved, { recursive: true });
+        } catch {
+          return false;
+        }
       }
       const stat = fs.statSync(resolved);
       if (stat.isFile()) {
