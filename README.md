@@ -100,6 +100,10 @@ E:\ck3-mod-editor\
 │       ├── components\        # Sidebar, TopBar, DdsIconPicker, EventFlowGraph, MeshViewport3D 等
 │       ├── views\             # 全部编辑器页面
 │       └── utils\             # CK3 预设常量与本地化同步工具
+├── docs\
+│   └── TOTAL_CONVERSION_SPEC.md # 超大型总转换 Mod 跨平台与离线开发规范
+├── projects\
+│   └── tidefall\              # 《潮痕纪 · 沉钟之海》0.11.2 总转换项目源码与工具链
 └── tests\
     ├── appearance.test.ts     # 族群表单、原版检索、独立文化引用与写入保护
     ├── conflictAnalysis.test.ts # 覆盖顺序与族群断链
@@ -152,6 +156,8 @@ npm start           # 启动已构建的桌面应用
 > **提示** 应用更新后执行 `npm install` 和 `npm run build` 再启动。原版和创意工坊资源仅用于只读测试，缺失的样本会跳过。`tests/core.test.ts` 与 `tests/totalConversion.test.ts` 优先使用环境变量 `CK3_GAME_DIR`（指向安装目录内的 `game`）和 `CK3_WORKSHOP_DIR`（指向 `workshop/content/1158310`），未设置时读取本机配置及默认目录。原版浏览器集成测试使用应用设置中的安装路径。
 
 ---
+
+> **总转换开发规范**：新建或跨平台维护（含 macOS 无游戏离线开发）大型总转换 Mod 前，请先阅读 [docs/TOTAL_CONVERSION_SPEC.md](docs/TOTAL_CONVERSION_SPEC.md)。
 
 ## 技术栈
 - **桌面容器**：Electron 35（`contextIsolation: true`、`nodeIntegration: false`、`sandbox: true`）
