@@ -1,0 +1,2685 @@
+{
+ "common/achievements/ep3_achievements.txt": {
+  "c": [
+   "107590",
+   "215009",
+   "34281",
+   "41702",
+   "466517"
+  ],
+  "out": "028c90e103a4f565d27a31ac2ad8c99296f7564df2c1be54f61b614bb00daaed",
+  "sha": "f094cfa9f21dfc81598c5bc00cc8b1ca6b798cdd90732c0b841cfec3dd1f5b2b"
+ },
+ "common/achievements/ep4_achievements.txt": {
+  "c": [
+   "6878",
+   "japanese_minamoto_seiwa_10"
+  ],
+  "out": "3018967caa054b911ee0d10e5bdf73299831e0ccce7cb48d42863c5332d79968",
+  "sha": "9b40c0a3f665ab2b4cf32a55937f9a49d71cb64f323e69711ef928d3060e0ee5"
+ },
+ "common/achievements/standard_achievements.txt": {
+  "c": [
+   "109607",
+   "159137",
+   "6878"
+  ],
+  "out": "893cae3cf00d7d8fbd8d51fe6344d58cb53ab4c353c8defb6cb525c9dd3d4fd7",
+  "sha": "887726431a6af70dd3271c95e8794fd19ad7c0766a1c4650a62d2a8f07b1dfde",
+  "t": [
+   "c_ayodhya",
+   "c_dvaraka",
+   "c_kanchipuram",
+   "c_mathura",
+   "c_sthanisvara",
+   "c_ujjayini",
+   "c_varanasi"
+  ]
+ },
+ "common/activities/activity_types/coronation.txt": {
+  "out": "f3d2e8bca3ec1753ca88cb2d70c2815370b024ee10b57c9f2aef10631811a299",
+  "sha": "6b055bc1ab16f28e17199edcf9e0d7a0d6c70ed5a181482659945bf390b60085",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/activities/activity_types/ecumenical_council.txt": {
+  "out": "17e23c617084db7dd09596d68273929cc334d1d47d7cf9342bfeff0cc088142e",
+  "sha": "e36203c60914e840a3468552472b90607c8d3d5c8b838b5db7eb3552205b2d07",
+  "t": [
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "common/activities/activity_types/inspection.txt": {
+  "out": "eb669884f830e17cda39cba3399ca518779a66d1cbd4d8f782f6d947779e2e00",
+  "sha": "ff833998c0802d33062e343a32bcd556a847de91efef88eebb75c03a2a67175e",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/activities/activity_types/pilgrimage.txt": {
+  "out": "3ac49654189fecc221197559f09004be9e49081595934317a71755c91a39e20f",
+  "sha": "c41c0394cd4068120d9fb66883c87630b2ea05313690fca96b27732c794585b0",
+  "t": [
+   "b_makka",
+   "c_alexandria",
+   "c_ayodhya",
+   "c_baduspan",
+   "c_byzantion",
+   "c_dvaraka",
+   "c_gaya",
+   "c_jerusalem",
+   "c_kanchipuram",
+   "c_kusinagara",
+   "c_mathura",
+   "c_mecca",
+   "c_medina",
+   "c_paderborn",
+   "c_radha",
+   "c_roma",
+   "c_sinai",
+   "c_sthanisvara",
+   "c_ujjayini",
+   "c_varanasi"
+  ]
+ },
+ "common/artifacts/visuals/00_personal_misc.txt": {
+  "out": "4e8837ebb5432cdf9b17c92246e3a1b6fefd061cc8dc0ba2c21582515f89427f",
+  "sha": "a76226af72cf6d1b5e76c8b55ccc530fe25f1b5fc55a532d9a7f1d30fd6cde44"
+ },
+ "common/buildings/special_buildings/00_special_buildings.txt": {
+  "out": "6fd62e8581990ed5407633fc6102af29b26bd07ea19f252e738dfc3f6af94d49",
+  "sha": "6831eb815e3116d9574b72c90a27aab46e7bbe343dd4a9364116fa297270fddc",
+  "t": [
+   "b_constantinople",
+   "b_roma"
+  ]
+ },
+ "common/casus_belli_types/00_event_war.txt": {
+  "c": [
+   "112",
+   "124",
+   "140",
+   "90028"
+  ],
+  "out": "3434f91273dbdf8306494769d8cd748d47b0339d10a41895f669e70c35768783",
+  "sha": "dd8814801da67087fbd0c4b4e44db5d845ddcaf472a5b18b6af9cdedf379ba22",
+  "t": [
+   "c_maine",
+   "c_middlesex",
+   "c_sable"
+  ]
+ },
+ "common/casus_belli_types/05_fp3_wars.txt": {
+  "out": "c093417bfca4842306fba71bda300efe935bec8036ad80a4cdcfa73be4f4cb75",
+  "sha": "4258de414a4f1c1a384d41fbb3eec82b1f29bd4ced81186353a5895d9bec168a",
+  "t": [
+   "c_basra"
+  ]
+ },
+ "common/casus_belli_types/10_tgp_japan_wars.txt": {
+  "out": "d65d81c50da25cbeeeb3b3814be0af8b3f32a4c15002f7fdc45e1f929aa48113",
+  "sha": "73a53ebb1a7d8b3a04af80b7611b0ca08efcdb573f7e2169630873a1abdc6a65",
+  "t": [
+   "c_yamashiro"
+  ]
+ },
+ "common/character_interactions/00_dynast_interactions.txt": {
+  "out": "9468b16704484e9d16911250e07aff06e1aee80e8fa08a624c688f02c53ef76a",
+  "sha": "ed2095dd0c6cd6b921ad14c99026bb65b3928e59b9ea677b2fc07483a147f29d",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/character_interactions/00_vassal_interactions.txt": {
+  "out": "c343b890442219b5475e80a25be27e87ce0150f7c0bf20f668af6f7aa2afa6fe",
+  "sha": "f567f0f04d3960c553137847f5c78dcb067dc27768ab023e3ddedd088b9f1dbe"
+ },
+ "common/character_interactions/09_mpo_interactions.txt": {
+  "c": [
+   "125501",
+   "mpo_mongol_1"
+  ],
+  "out": "b7b67119185ca7c92548f3bd0e1ec08b5288858bf749b47cc0bd798598974ffc",
+  "sha": "82564a046e3d561807eb291b1926008b247a319bf2d5f8e444dedba6e9835090"
+ },
+ "common/character_interactions/11_gdp_merchant_interactions.txt": {
+  "out": "d4eb68d5fe677c461532ffe1bfbf92d9fe2cc9a7916f94319136b0936e17e32c",
+  "sha": "860e13e8503323040d87fbe675f52eff9d826e12f922eee40cb1021a0135f5ae"
+ },
+ "common/council_tasks/00_chancellor_tasks.txt": {
+  "out": "59ef3f51d5d96441f8226894f662c3af90623356cca20a85379abbd506d0283a",
+  "sha": "5bdd0333b24c304d62f2e7f78a6df6ad16e895e18c8c742bc3190f0ed5c04987",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/council_tasks/00_court_chaplain_tasks.txt": {
+  "out": "dd9d6d38bb13ac0924901c1d29c4f7855f48aafbf4f147d3df7911d22e73eef1",
+  "sha": "a7d0b90d28bc90c436866fb2c771b7478820a06b6bcc4f42531bf2f4d838a6ec",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/council_tasks/00_kurultai_tasks.txt": {
+  "out": "88d57087854cbf6229dcb0ce611aaa64fd972557053a32a2e4b8139091bf0745",
+  "sha": "556d1d265a303469c7b28a558846397759c32d039203e2ba1d88b54435ce6e33",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/council_tasks/00_marshal_tasks.txt": {
+  "out": "c729a54671df7c22f086b11c0d78360e9ea461be2fab70d25164d65ef88138b3",
+  "sha": "9c89a6bb21011ca0b9fa6ed073b3c0ed3ea1bd4a85dac64e065a9da444a349c0",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/council_tasks/00_spymaster_tasks.txt": {
+  "out": "627e6bb56c81f5ecd081f0a8866dff53473e927b2e2d2a0d175f6253928d7794",
+  "sha": "2a5ccd6b59a8655fe6fd88667987d3dee6fa6723b99e8f111afed2e11620ff68",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/council_tasks/00_steward_tasks.txt": {
+  "out": "5d424c9ef055dc97f17fa9f425a969f194eb67d45546cc84a22f82c8e646f90e",
+  "sha": "d6c4b88ab191ceae591281ae6ea752102797bdfa3a33c162f909f312c8a313f8",
+  "t": [
+   "c_byzantion",
+   "c_maragha"
+  ]
+ },
+ "common/culture/creation_names/00_names.txt": {
+  "out": "3939a9544d76040abea5f23123e196c50bf40c7283a9327536e2afa15ad13592",
+  "sha": "91dae5773f51e85d366035ff2fda72c7506d4e29215ae5af5b79117fa4780b32",
+  "t": [
+   "c_amalfi",
+   "c_ancona",
+   "c_arezzo",
+   "c_bologna",
+   "c_brescia",
+   "c_como",
+   "c_cremona",
+   "c_ferrara",
+   "c_firenze",
+   "c_genoa",
+   "c_lombardia",
+   "c_lucca",
+   "c_mantua",
+   "c_modena",
+   "c_orvieto",
+   "c_padua",
+   "c_parma",
+   "c_pavia",
+   "c_pisa",
+   "c_ragusa",
+   "c_ravenna",
+   "c_siena",
+   "c_treviso"
+  ]
+ },
+ "common/culture/traditions/00_regional_traditions.txt": {
+  "out": "614707bde9e6536987f5a61a02ad2dd5f44853b2a6d7189e402156418ed7287f",
+  "sha": "299948df7eb9c6be0206ee43bb87a89a50afd7c4af8d928d04e15aff33bfdc5f",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/customizable_localization/00_historical_character_loc.txt": {
+  "out": "8723447b4e354c9add77e0b72550a71ff56a2cffa4614b36d92c73ec95d4eab7",
+  "sha": "49ee16bc72b6dd7a9a2c9d75c00a99d4d97078f5e4f009c34e9c01c2877c8c2c"
+ },
+ "common/customizable_localization/00_pilgrimage_custom_loc.txt": {
+  "out": "a07014c0bbde725cd65a41601cc7d4be2c3b14c826d8b2a07362e8e1cc7dfaf4",
+  "sha": "f296a86cd436cefeed1ce320ae4c9c78a2048282497241090ee3c2ecd6df2658",
+  "t": [
+   "b_makka"
+  ]
+ },
+ "common/customizable_localization/00_pl_custom_loc_extra.txt": {
+  "out": "fbbef4e1c14651de5227527a19dde1bedcf9a0ccad6826e00cfc66d5805cb1ce",
+  "sha": "e8f625053286d2a8777ce67ad6c183256c5758a3a4603993f3906bafb8e0abfc",
+  "t": [
+   "b_gorlitz",
+   "b_hammerstein",
+   "b_lviv",
+   "b_schweibus",
+   "b_schwetz",
+   "b_slupsk",
+   "b_slutsk",
+   "b_smolensk",
+   "b_sprottau",
+   "b_stezyca",
+   "b_szczecin",
+   "b_wschowa",
+   "c_golden_hills",
+   "c_kujawy",
+   "c_maldives",
+   "c_nf_agelastos",
+   "c_nf_alopos",
+   "c_nf_ampelas",
+   "c_nf_angelos",
+   "c_nf_aplakes",
+   "c_nf_arcruni",
+   "c_nf_areobindenos",
+   "c_nf_argyros",
+   "c_nf_basiliakos",
+   "c_nf_batatzes",
+   "c_nf_botaneiates",
+   "c_nf_branas",
+   "c_nf_bryennios",
+   "c_nf_diogenes",
+   "c_nf_doukas",
+   "c_nf_dragosevic",
+   "c_nf_durres",
+   "c_nf_gabras",
+   "c_nf_garidas",
+   "c_nf_gerontas",
+   "c_nf_hexavoulis",
+   "c_nf_kamateros",
+   "c_nf_kamytzes",
+   "c_nf_kantakouzenos",
+   "c_nf_karandenos",
+   "c_nf_kardias",
+   "c_nf_katakalitzes",
+   "c_nf_kaukadenos",
+   "c_nf_komnenos",
+   "c_nf_komnenos_doukas",
+   "c_nf_kontostephanos",
+   "c_nf_kourkouas",
+   "c_nf_krateros",
+   "c_nf_lachanodrakon",
+   "c_nf_lampardas",
+   "c_nf_macrodoukas",
+   "c_nf_makedon",
+   "c_nf_makrembolites",
+   "c_nf_maleinos",
+   "c_nf_maleios",
+   "c_nf_maurikios",
+   "c_nf_melissenos",
+   "c_nf_murzuphlos",
+   "c_nf_ooryphas",
+   "c_nf_ouranos",
+   "c_nf_pahlavuni",
+   "c_nf_palaiologos",
+   "c_nf_pastillas",
+   "c_nf_pegonites",
+   "c_nf_petraliphas",
+   "c_nf_phokas",
+   "c_nf_pleustes",
+   "c_nf_raoul",
+   "c_nf_rogerios",
+   "c_nf_saronites",
+   "c_nf_sellokalas",
+   "c_nf_skleros",
+   "c_nf_synadenos",
+   "c_nf_tarchaneiotes",
+   "c_nf_taronites",
+   "c_nf_tornikes",
+   "c_nf_varajnuni"
+  ]
+ },
+ "common/customizable_localization/00_travel.txt": {
+  "c": [
+   "205072",
+   "33911",
+   "6392"
+  ],
+  "out": "7950392b7acebdbe82ba5491cf53b9f1816cb9f1fdcd03794a3372168ccd25d4",
+  "sha": "800f60301e8b67b7251d7678c142539cd9eae9046218dc8ba282495eb09417d7"
+ },
+ "common/customizable_localization/06_ce1_epidemics_custom_loc.txt": {
+  "c": [
+   "easteregg_veronica_pazos"
+  ],
+  "out": "28b0a31b3a7e0e34a01ccd79fd46efa801ecc136d95349a8365c666a98a0d3a3",
+  "sha": "2b6fbc5d5f5305ad4310a28f1cb184fb66b9287721d7041516fe6bbc45505873"
+ },
+ "common/customizable_localization/10_ach_custom_loc.txt": {
+  "out": "58618e553563bd3a426513dc6c14e7e915adb8de6479d34d7c209c98338b2b05",
+  "sha": "61b91c1cd395373da3d4be804a8e0a5618688ea2d87582517bb8ca82096b0cf5",
+  "t": [
+   "b_krakow"
+  ]
+ },
+ "common/decisions/00_diarchy_decisions.txt": {
+  "out": "227e067efd8c6e8ef05dfc7f5b3c91a33dd3be9bdaa6102ba469a9ba9101a008",
+  "sha": "25ce9330b96b999fad947b9daa8858bc4e83ee68f418ea99416d7133cfe6f3e8",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/00_guest_decisions.txt": {
+  "out": "ca32e3d69557dd0d269a4dd3a5c2a300a80452f972d0c93149973318dd22887a",
+  "sha": "bee3f5dc829fdcdff62584a887285b36653fa7c8e92f688c11ef5d0b1465600c",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/00_major_decisions_east_europe.txt": {
+  "out": "adcf735fbb17d795b66eccb03bbe2fee66c740f33403b6133140781efb9aeaa8",
+  "sha": "5a49fad5c3f9769b59acd059c69ebc2bdf705300de457d6271f55ffb29d1b97a",
+  "t": [
+   "c_antipatreia",
+   "c_arbanon",
+   "c_donjikraji",
+   "c_dyrrachion",
+   "c_pagania",
+   "c_pset",
+   "c_rama",
+   "c_soli",
+   "c_usora",
+   "c_vhrbosna",
+   "c_vodica",
+   "c_vrbas",
+   "c_zachlumia",
+   "c_zavrsje"
+  ]
+ },
+ "common/decisions/00_major_decisions_iberia_north_africa.txt": {
+  "out": "30e513913d4222597f8263bc3522811bcafa8f4dfe9b81809c315c09ef29a2d1",
+  "sha": "340f1038a214247f4e115afb4f4f26401af1a6a7ebb20cbe317f28866b7fc3b0",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/10_religious_decisions.txt": {
+  "out": "ca37d7248a6ff510c298ca04f4e3e2fd156c524d3ad0c78eaeb672055ac825b1",
+  "sha": "772d6542f7251d62afda972050b1cbe13b79c36053b5515ec61017092d6b5022",
+  "t": [
+   "c_roma"
+  ]
+ },
+ "common/decisions/30_activity_decisions.txt": {
+  "out": "4c52be3a1d1315db6de82a77f251c225247a4545cc0454ef297ce07b7ea4bb3e",
+  "sha": "20468328b33b0aa69e0843f224fc823b69ace1c4dcbd724199f6eb182123df23",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/30_court_decisions.txt": {
+  "out": "4096a17f2aa9401fe96b340a18ecb5dd90115612090c58428c07fd4211c22ed6",
+  "sha": "60dd43ad98b81695bf8a928c2e21a68a2a797db131719d2d77483896cf30ef69",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/40_japan_decisions.txt": {
+  "out": "8392debc362badbd4ec9a34e81fe4356739ade0ac195319fd3f3f9667ea4c953",
+  "sha": "640da0d94b97f1545eeef5e948b2cf0e48fb29854976f747b823d099ac3aac7c",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/80_major_decisions.txt": {
+  "out": "07b9ae31bae72ba9c4791bebb0ae01d3d298908acd99da861e3dfdd9070904d2",
+  "sha": "4b0431453407832592a1587ee156e06af511612ed57d889943380b42af839730",
+  "t": [
+   "b_barcelona",
+   "b_bologna",
+   "b_cairo",
+   "b_cambridge",
+   "b_coimbra",
+   "b_dumbarton",
+   "b_ferrara",
+   "b_fes",
+   "b_krakow",
+   "b_leipzig",
+   "b_lund",
+   "b_madrid",
+   "b_messina",
+   "b_milano",
+   "b_napoli",
+   "b_oxford",
+   "b_padua",
+   "b_pisa",
+   "b_salamanca",
+   "b_siena",
+   "b_speyer",
+   "b_tirakka",
+   "b_turin",
+   "b_vienna",
+   "c_tunis"
+  ]
+ },
+ "common/decisions/80_major_decisions_british_isles.txt": {
+  "out": "9814807e1d6e19bc9187830f1c7b8b3aa22e3a8954a5aaf37b3ccd3b1460b231",
+  "sha": "d458d8a1188e335e735b1cf03f171b797fa961e00af1d293bc3b1d45f3871b12",
+  "t": [
+   "c_cornwall",
+   "c_devon"
+  ]
+ },
+ "common/decisions/80_major_decisions_central_asia.txt": {
+  "out": "a566ef283c23c7fc9d6bb9b3f5dd8e8f0bfe76f9cf8f7195c969f81c02814382",
+  "sha": "4eda1a2e54f2eb47ca12758342145ca341d004665005da30973a410561fdaa42",
+  "t": [
+   "c_samarkand"
+  ]
+ },
+ "common/decisions/80_major_decisions_east_asia.txt": {
+  "out": "d41f5c9b6d972d4a1a5e2d6588e2494d238c605a6732834f4e941bf6adcbc307",
+  "sha": "10221292172e862000f4d8865e1235f0d5f278e34e1d1c5c84e697c46330b602",
+  "t": [
+   "c_BOR_berau",
+   "c_JAV_madura",
+   "c_PHI_sulu",
+   "c_amami",
+   "c_ucinaa"
+  ]
+ },
+ "common/decisions/80_major_decisions_middle_east.txt": {
+  "out": "22972d0d21855af02c44dfcddcac9510b2ced1a4ec19f62cb6449e91c5efac3b",
+  "sha": "59a906d84be20dd7e69f54b08f5ec8aa8d81c293f08e2d15f9c11c3bfae4da17",
+  "t": [
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "common/decisions/80_major_decisions_middle_europe.txt": {
+  "out": "37efa1f3a1b96b1f661eed416b1d099c46c772e6a12c62e4aa900436dbd26298",
+  "sha": "cf2affdf8a7ed40169dc569d39019661a6489574566ad34ae3690f4bc95c1659",
+  "t": [
+   "c_aosta",
+   "c_geneva",
+   "c_napoli",
+   "c_palermo"
+  ]
+ },
+ "common/decisions/80_major_decisions_roman.txt": {
+  "out": "b033690daea07f1abadf026c8248bb1184494929680c99d484aa77dbd32c3127",
+  "sha": "6aa4cb2270bff68634910f391250e68b5420cbd67369f226e07e54949feea95e",
+  "t": [
+   "c_alexandria",
+   "c_antiocheia",
+   "c_byzantion",
+   "c_jerusalem",
+   "c_roma",
+   "c_roma_urbs"
+  ]
+ },
+ "common/decisions/dlc_decisions/03_fp2_decisions.txt": {
+  "out": "466a5d22a6a9f56dc0743e970f3099d5ac2346adc24d20797d7c013bd4d1c842",
+  "sha": "dae3d9bbdad570b4c10bc60a3624167d253bc94a969b49dcc73f55fcd1df0d98",
+  "t": [
+   "c_toledo"
+  ]
+ },
+ "common/decisions/dlc_decisions/ce_1/ce1_legendary_decisions.txt": {
+  "out": "865bbfbfa7a5cfafe6ca09f3a2a5a3e2ea078d8dbf12c3bfa5f267de8510e18c",
+  "sha": "7dcd0e3c30df2aa2c571eb9cecabfc90af2cc8141e5b7215ab20686df846c1c1",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/dlc_decisions/ep3_decisions.txt": {
+  "out": "28262f781e1caf04855061b78a54460c19d8ca8c53f7eaa84e58fed01db43e6d",
+  "sha": "a2fab369313c1f893ae733d8bfd0ba46c86e78591dc7026d561ec980e84af536",
+  "t": [
+   "b_constantinople",
+   "c_byzantion",
+   "c_roma_urbs"
+  ]
+ },
+ "common/decisions/dlc_decisions/ep_1/00_ep1_court_grandeur_and_amenity_decisions.txt": {
+  "out": "e0c84c06f8e35843365cf34015230b148180d7820f8044ffd300d3721cb5335e",
+  "sha": "01a14bf8ab675c3472c0a371bfe139564852708d67e463ca95531c88bd18b80f",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/dlc_decisions/ep_1/00_ep1_other_decisions.txt": {
+  "out": "ce60c9d99a50bb638741ddced16c7c405b8eac4a0b3c0bf7482ee0f8e1ff647f",
+  "sha": "c8008fad6f96a02111476ff2e39fe387f4c6a8762b4792260b97f32813d01dc5",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/decisions/dlc_decisions/ep_3/06_ep3_admin_decisions.txt": {
+  "out": "69cc572a3d7a33d73021c2b8f7913fb2489492369df39e3df9f85bf9ab31511d",
+  "sha": "ae8eeaa9d738d60973174f888942ac326a4a702033bb9ce91d57e4cf00419c2b",
+  "t": [
+   "b_constantinople",
+   "c_byzantion"
+  ]
+ },
+ "common/decisions/dlc_decisions/ep_3/06_ep3_hasan_story_cycle_decisions.txt": {
+  "c": [
+   "41702"
+  ],
+  "out": "66dbe973b8dbf65626f5f6fbbb83f32a7b349755eceb09c14d97d6ca7cd6e7fb",
+  "sha": "55e0aa478401bbc003915aec904a131dbc900cd6423feced913cadd5e2af3e4b"
+ },
+ "common/decisions/dlc_decisions/ep_3/06_ep3_laamp_decisions.txt": {
+  "c": [
+   "125501",
+   "214000"
+  ],
+  "out": "24fde44ed836777fe850f8b3f4addaaadc19166aab1b420c95026f056ed26f0c",
+  "sha": "f4102444fa27dd92cc08906dfc7e1bb94a6e8bb2bc2a8353b0a225e525947ede"
+ },
+ "common/decisions/dlc_decisions/fp3_decisions.txt": {
+  "out": "8ef9028d0802335a765e231a7a178d3b3a9ab2d83efa681f2c21904aa9a58355",
+  "sha": "fc58137cbd440d69063b2e4916dc3424ac01cc189a1ff914223fd0e054146a5b",
+  "t": [
+   "c_baghdad",
+   "c_samarra"
+  ]
+ },
+ "common/decisions/dlc_decisions/fp_1/00_fp1_major_decisions.txt": {
+  "out": "98854a1ab8cc1732fb799fa4dec4ddf0639dc72521fad56a13b93ebf293ae4a1",
+  "sha": "ea1056b5ad97ec051535f7258d155698c7387202f250ca20a4199944d65d49db",
+  "t": [
+   "c_isle_of_man",
+   "c_kiev"
+  ]
+ },
+ "common/decisions/dlc_decisions/fp_3/fp3_zoroastrian_decisions.txt": {
+  "out": "897169e70bf4660efb5f780fc58c71fa0da595227d56b764b188767d5d63f5bf",
+  "sha": "38087ec02c7b8cea9af3d0bcd2eb6ed383f1b3170631fa53891b7fbce9366253",
+  "t": [
+   "b_ahar",
+   "c_tabriz"
+  ]
+ },
+ "common/decisions/dlc_decisions/gdp/gdp_guelph_ghibelline_decisions.txt": {
+  "out": "1fa1df18e2f5a488d03d1f76364f24dd4e632b730b8d0c0206d81fde0520ece0",
+  "sha": "4e9d0899e4154eee6124817221447e5e1d5dfeca7aeef9f1a73362b5cf4bd258",
+  "t": [
+   "c_bologna",
+   "c_brescia",
+   "c_cremona",
+   "c_ferrara",
+   "c_genoa",
+   "c_mantua",
+   "c_modena",
+   "c_novara",
+   "c_padua",
+   "c_parma",
+   "c_piacenza",
+   "c_tortona",
+   "c_treviso",
+   "c_verona"
+  ]
+ },
+ "common/decisions/dlc_decisions/gdp/gdp_republic_decisions.txt": {
+  "out": "9903ff414df44b91eb96046f299a84b6a20d395a09105584eaeb684b13a11577",
+  "sha": "728d2e3cde81b048a299a55252c45839a9c6655f031063652e310f71f98a727a",
+  "t": [
+   "c_cephalonia",
+   "c_cherso",
+   "c_corfu",
+   "c_dyrrachion",
+   "c_euboea",
+   "c_messenia",
+   "c_naxos",
+   "c_pula",
+   "c_ragusa",
+   "c_roma_urbs",
+   "c_veneto",
+   "c_venezia",
+   "c_zadar"
+  ]
+ },
+ "common/decisions/dlc_decisions/mpo/mpo_decisions.txt": {
+  "c": [
+   "125501",
+   "mpo_mongol_1"
+  ],
+  "out": "e0a809ab90f6c7ef4d524941b7cd37f81c495f3d8605769578c3c2382994885d",
+  "sha": "79f759d889c3c9e6e2e3a263a7ed2706daf8eda6fbf6a128641a713ab145af21"
+ },
+ "common/decisions/dlc_decisions/pam/pam_decisions.txt": {
+  "out": "7d1b989f0e524b735fd025955b015d7d8d0068eaf41953f60b6a09212b4de93e",
+  "sha": "0c0212ac907e5b130acb7fb4625b6059ce3f8845ae4b6d775a6f3e6dd5871855",
+  "t": [
+   "c_dhofar",
+   "c_jerusalem",
+   "c_kerala"
+  ]
+ },
+ "common/decisions/dlc_decisions/tgp/tgp_japan_decisions.txt": {
+  "c": [
+   "japanese_minamoto_seiwa_10"
+  ],
+  "out": "a6069f10695057f249b41cbd6aff0dbee5cfcd0a8f390f639df9f67241e8df74",
+  "sha": "2977be6f704c033f06377f8117a2371dc857c354b02dafee1d682b82248f0a10",
+  "t": [
+   "c_yamashiro"
+  ]
+ },
+ "common/decisions/easteregg_decisions.txt": {
+  "c": [
+   "easteregg_thea_ariens"
+  ],
+  "out": "fcb54d2a1b95291c79bf76e91cdadb031296f84e8db52da8f2cb4f22e1134dbb",
+  "sha": "91e58f2b90a1a2391fa15e93c6799aaa8a92223db09a37efbf28df87ac05f491",
+  "t": [
+   "b_breda",
+   "c_antwerpen"
+  ]
+ },
+ "common/districts/holding_districts.txt": {
+  "out": "528ae2cae8fbab688c5081a1928761523d30f1a12f0a94ac239f3104ac844e9e",
+  "sha": "b3b3c7948aee540ea3a5e5c5f7ff2fad968ec3178aaa176eed17a5ad40b6ce19",
+  "t": [
+   "b_vaticano"
+  ]
+ },
+ "common/event_backgrounds/01_event_backgrounds.txt": {
+  "out": "d0de97daa179a63f8741618d595eb222a6cb1a95253a345b7040cdc23410b6a0",
+  "sha": "e89d9207e2d9cb1842ada78461e946584f3ad32a80f1e19467bad10d604fc898",
+  "t": [
+   "b_constantinople",
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "common/event_backgrounds/activity_backgrounds.txt": {
+  "out": "4a27f948fd4aafc28bd24de532b0ec426c545a661829de76e878628a0bb5d7d3",
+  "sha": "bb9ac2f689ad922f1849ae7e75ee0d0861987f6589064726f6f4d99098784961",
+  "t": [
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "common/event_themes/00_event_themes.txt": {
+  "out": "7b24165acf2817d486df538dc43ebe1998e1f8e140bc35b653caa64b4b77c273",
+  "sha": "b64a3e0bd55d3bc52ec03f886ea99a55cd97e62ad63cf8f09729edcde85cac41",
+  "t": [
+   "b_constantinople",
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "common/great_projects/types/00_great_project_types.txt": {
+  "out": "89d0391517dd50b462ae3a5abb7facddc8043d3f6a4ba1901ae0a83458e00b85",
+  "sha": "ae948f0a0b437d4d04077cc6da94b4881e9c37f288cc318a361ba24bbec4d9e1",
+  "t": [
+   "b_FIC_Liao_Huangcaocun",
+   "b_Goryeo_Bukgye_Cheolju",
+   "b_Goryeo_Bukgye_Uiju",
+   "b_Liao_Chaoyang",
+   "b_Liao_Chengzhou",
+   "b_Liao_Dandong",
+   "b_Liao_Fengcheng",
+   "b_Liao_Fuzhou2",
+   "b_Liao_Guidezhou",
+   "b_Liao_Liping",
+   "b_Liao_Qizhou",
+   "b_Liao_Shuangzhou",
+   "b_Liao_Suizhou",
+   "b_Liao_Weizhou2",
+   "b_Liao_Wuanzhou",
+   "b_Liao_Yuanzhou",
+   "b_anxi_2",
+   "b_baishui",
+   "b_baojing",
+   "b_cirlxj_yangcheng",
+   "b_cirlzj_longtan",
+   "b_cirlzj_yuhejing",
+   "b_dengkou",
+   "b_fangqu",
+   "b_fengan",
+   "b_helan",
+   "b_hengshan_3",
+   "b_hequ",
+   "b_huaian_2",
+   "b_huaide",
+   "b_huairong_2",
+   "b_huaiyuan",
+   "b_huichuan",
+   "b_huile",
+   "b_jincheng",
+   "b_jinshan_2",
+   "b_jiuyuan",
+   "b_kaiguang",
+   "b_linzhou_yincheng",
+   "b_longquan",
+   "b_lulong",
+   "b_luoyuan",
+   "b_mingsha",
+   "b_ningshuo",
+   "b_pinggao",
+   "b_rouxuan",
+   "b_rulin",
+   "b_shengwei",
+   "b_shicheng_2",
+   "b_tiande",
+   "b_wulan",
+   "b_wuluhai",
+   "b_wuyan",
+   "b_xiazhou_dejing_east",
+   "b_xuande",
+   "b_yanle",
+   "b_yaode",
+   "b_yongfeng",
+   "b_yuyang",
+   "b_zunhua",
+   "c_LIAO_chaoyang",
+   "c_LIAO_diezhou",
+   "c_LIAO_guidezhou",
+   "c_LIAO_liaozhou",
+   "c_LIAO_wuzhou",
+   "c_LIAO_yinzhou",
+   "c_guizhou_2",
+   "c_jizhou_1",
+   "c_lnj_liaoxi",
+   "c_lnj_liaoxibei",
+   "c_pinzhou",
+   "c_tanzhou_2",
+   "c_uiju",
+   "c_woye"
+  ]
+ },
+ "common/legends/chronicles/00_chronicles.txt": {
+  "c": [
+   "107590",
+   "159058",
+   "159835",
+   "163109",
+   "168130",
+   "168345",
+   "1700",
+   "180637",
+   "180645",
+   "188637",
+   "303250",
+   "40605",
+   "6392",
+   "7255",
+   "7627",
+   "82233",
+   "99"
+  ],
+  "out": "eeadb73e656b1f661d27dec4bdae770b8bb23a286017b0edbf949ca243b98ff8",
+  "sha": "14d01a8359e25a4e8c70186aa0e152fdc070b5666a80d9cf3a79d00039fdf3fd",
+  "t": [
+   "c_cornwall"
+  ]
+ },
+ "common/on_action/activities/pilgrimage_on_actions.txt": {
+  "out": "e1b90fc00b4dc4e3dfd5ceef2a181a855936738139968f26fd6045ef99bc807c",
+  "sha": "fdf71f074882f94eb3df497a1ddb2cb9a95fb13e973aebf25d4c3569729ee354",
+  "t": [
+   "c_alexandria",
+   "c_ayodhya",
+   "c_baduspan",
+   "c_byzantion",
+   "c_dvaraka",
+   "c_gaya",
+   "c_jerusalem",
+   "c_kanchipuram",
+   "c_kusinagara",
+   "c_mathura",
+   "c_mecca",
+   "c_medina",
+   "c_paderborn",
+   "c_radha",
+   "c_roma",
+   "c_sinai",
+   "c_sthanisvara",
+   "c_ujjayini",
+   "c_varanasi"
+  ]
+ },
+ "common/on_action/army_on_actions.txt": {
+  "out": "2554208f32c7d2255ebb20cab6ca4d73ae94d58ac6cfbf68f1a5656dee2e9a9c",
+  "sha": "1a95ff2aabda85f5e7070a5f32f7ab056e945b9cd033883f54ea82bd33246b7b",
+  "t": [
+   "c_roma"
+  ]
+ },
+ "common/on_action/combat_on_actions.txt": {
+  "out": "93f850473bd66a6e028722f32e5ab912ed66c89a57901790692513f45fae1305",
+  "sha": "274eca411dba2cb68be41dc2da2314899d591827961b66b04ed455cae4cda02e",
+  "t": [
+   "c_barcelona"
+  ]
+ },
+ "common/on_action/culture_on_actions.txt": {
+  "out": "64806fcb329c419310310812bbe63e12cf3860e79d3547723b1367726480ff67",
+  "sha": "794aaf0a957af5dba6423ede08f66f250855539f8e6ab2745510c9a68dc23d3d",
+  "t": [
+   "c_fika"
+  ]
+ },
+ "common/on_action/death.txt": {
+  "c": [
+   "125501",
+   "3096",
+   "41702",
+   "42018",
+   "42019",
+   "90107",
+   "andalusian_0003"
+  ],
+  "out": "c91a694324967140b85120715a5ecb3bb7753b57d247d8e731e3219f543a89c4",
+  "sha": "6e63cf0766f2b2ce34123614d2e1eb9119ff747de1c23d4017298028eac1a502"
+ },
+ "common/on_action/ruler_designer.txt": {
+  "out": "70acec0aab0e70fae5f8207b151dcf56002abbb5d51ef016e3def8eea01d6d5a",
+  "sha": "99ea549c720a77a69fb00853fbdd8f0b9de74ec070b048dee5abad12a1fa0927",
+  "t": [
+   "b_makka"
+  ]
+ },
+ "common/on_action/title_on_actions.txt": {
+  "c": [
+   "144000"
+  ],
+  "out": "8ade6ca927bf750e840e578c3997b438e45a08ff59f9d8e622757da43f691a22",
+  "sha": "8e913b7868b491e66c70c3f6b68f4825b2ce7c8927e616ea1951ac00353dd2fc",
+  "t": [
+   "c_alexandria",
+   "c_antiocheia",
+   "c_jerusalem",
+   "c_roma"
+  ]
+ },
+ "common/on_action/travel_on_actions.txt": {
+  "out": "f9c4fb838529b1daa771c447973a1e6820fcc07894148212a14cb29870053731",
+  "sha": "9a198280a90f8e46b92aaf11f971d3e085c027f0d9ad50cb1f7bebfcc380f243"
+ },
+ "common/on_action/tutorial.txt": {
+  "out": "f298ad8c7f6521a1f7c0ff400048a8f517a2ee1a9f4b1f935ca46fdd7c735851",
+  "sha": "0b0e4675f53463aa81a5edf1144cb23fcc4091edf1a4e8faa14533057534fe6c",
+  "t": [
+   "b_limerick",
+   "b_tralee"
+  ]
+ },
+ "common/on_action/war_on_actions.txt": {
+  "c": [
+   "125501",
+   "223523",
+   "226000",
+   "mpo_mongol_1"
+  ],
+  "out": "d894711054932c9911d09b9a6b6d8fcec2aa9bad9a31f6003e451c25e528eca8",
+  "sha": "52a514ac5a5638a1bb0672ea73edecefbae2f7370859a446b8f96a882b1fe1c8"
+ },
+ "common/on_action/yearly_on_actions.txt": {
+  "c": [
+   "107500",
+   "107590",
+   "125501"
+  ],
+  "out": "55e3d03a4895e50f56e92204cc01d1d5278a42ef55e2dae88cb751ebc48970ee",
+  "sha": "d477d761e91cc0d550ddd8376f1a8fa66b7ef4e493e29b3c8ce182166be1dc6a"
+ },
+ "common/schemes/scheme_types/ep3_prepare_fire_dromons_scheme.txt": {
+  "out": "ed0c44cabf00a9d4e98824279c98280188d1d472f255637c68909ccce0e8c058",
+  "sha": "b9449a5386a61b5721978ec95a362bded6e1876a8ff8d1709a8133333b86d87a",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "common/script_values/00_diarchy_values.txt": {
+  "c": [
+   "214"
+  ],
+  "out": "b4c410245e1434462e004b1bb99779998ade9bacf90e241c78be8b4b3fc49b4d",
+  "sha": "bdc94d8ca25dbe082de509988d72b28b383d5cab8057e0aa3f4756309eca5d5b"
+ },
+ "common/script_values/00_mongol_values.txt": {
+  "c": [
+   "125501"
+  ],
+  "out": "60cbe3ffb03e2119566684d2c7901222cbd2f6a461b0413474849fa697f06620",
+  "sha": "33fc9ef7f898b6531d9ed2840b760f42b1ef50d0ee9ae76ed0b8d7c891d15b20"
+ },
+ "common/script_values/00_scheme_values.txt": {
+  "out": "ee694c3bc8bfd1f5e3239e440fbc61f44130ab9cb72f7c3c2e7dc979bd7d4bdf",
+  "sha": "74582a296f7150540f1b0ba4b3b069cd6488133e09c89365ef795da49d2dc94e"
+ },
+ "common/script_values/00_war_values.txt": {
+  "c": [
+   "6878"
+  ],
+  "out": "3d418c364cf19669748046b50c37b04ba7463b41e310359326b3a0e5203cb698",
+  "sha": "aa5460290d9533b43d96ee054fede4e894178f273df6c66dd91fae0a96d03da8",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/script_values/01_dlc_fp1_script_values.txt": {
+  "out": "cf59f60eb5cf7ebef3f406b713d280806d306ab9da7bd333dc962f4c7ee4cd59",
+  "sha": "7a171b20de9efb9ae71522d4cd98f39d4c22564b38ecd9b9032db6ea561660d1",
+  "t": [
+   "c_kolobrzeg"
+  ]
+ },
+ "common/script_values/01_starting_values.txt": {
+  "c": [
+   "han_30000"
+  ],
+  "out": "8d6f7d34bfffe9dbfbe3094a1f6fbe6bc09da9468c56d679ab6812ff8942704e",
+  "sha": "07d2e5119e8cc22c5e841fb9c2282ed431c06808ce8d1053cc502e51fc31e5e0"
+ },
+ "common/script_values/02_religion_values.txt": {
+  "out": "79e7412932a5370eb203069f45f7eb729c004d1e3c9fb56dfdebb8150b1c36cc",
+  "sha": "bb7e4fbaa87711003f36d7f0f2d036e9572219ae4cbee49f060b3bec84d72fee",
+  "t": [
+   "c_aswan",
+   "c_awkar",
+   "c_baduspan",
+   "c_braslau",
+   "c_byzantion",
+   "c_daura",
+   "c_gaya",
+   "c_jerusalem",
+   "c_kabul",
+   "c_kakisalmi",
+   "c_kasa",
+   "c_khotan",
+   "c_kiev",
+   "c_kumasi",
+   "c_langshan",
+   "c_mathura",
+   "c_mecca",
+   "c_medina",
+   "c_mogadishu",
+   "c_owu",
+   "c_qayaliq",
+   "c_roma",
+   "c_somnath",
+   "c_upland",
+   "c_visegrad"
+  ]
+ },
+ "common/script_values/99_chancellor_values.txt": {
+  "out": "1ed477dff8e813227fab82e3fa8e9acb19ff50c7cfc75e70b66f5a801a7530f6",
+  "sha": "4e221de30aeacc7743b3014b1eff1ead2d75234bc3d7e228b04e621844bcddb8",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/script_values/99_court_chaplain_values.txt": {
+  "out": "353da0380c4123a5cf0a688ba0f70b780234f1f963852ee274649ea8c3c55bd4",
+  "sha": "52a9b5e6e499d53127d834cee1ac438364458c5df411522870819afb809834e4",
+  "t": [
+   "b_cordoba",
+   "b_islay",
+   "b_jerusalem",
+   "b_mahoyadapuram",
+   "b_visoki",
+   "b_wadi_el-milk"
+  ]
+ },
+ "common/script_values/99_marshal_values.txt": {
+  "out": "462c0c051b620ef5c546667effacdfc365f4b1778e66699ac2d262f25cbae879",
+  "sha": "7d7c22f06febd4786be69e64c60093bc81d04763412aba482f804857fbed7fac",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/script_values/destiny_score_interest_value.txt": {
+  "out": "4b445ddfbe2c8c41244375a8d8286d7a8b52628f2f443a1704d5ae103db74210",
+  "sha": "1762af0691631cd1a70cdc35c702f995a02f0c72dc659900bb8dd3909fb828f9",
+  "t": [
+   "b_constantinople",
+   "c_baghdad",
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca",
+   "c_roma"
+  ]
+ },
+ "common/scripted_character_templates/00_mongol_templates.txt": {
+  "c": [
+   "dynamic_mongol_1",
+   "dynamic_mongol_2"
+  ],
+  "out": "1970083b1e17c250d8291aad43c8252e4e1cb6bf813e79d1025988235fcc9c0c",
+  "sha": "f64540c8d5be1459e30f6c1d13f25ac59fdbf8bb7d1896e7f9d323526100cb9f"
+ },
+ "common/scripted_effects/00_almohad_invasion_effects.txt": {
+  "out": "23edf24eb422e5651a7c89afdb693a88b16df4ebcd8dda9b193d60a38046aef6",
+  "sha": "f7a5656e30d1b8a4a080b708931ebaa2acb01e6705cc0e01b7107abe59723bfd",
+  "t": [
+   "c_marrakesh",
+   "c_tinmallal"
+  ]
+ },
+ "common/scripted_effects/00_artifact_badge_scripted_effects.txt": {
+  "out": "8baf2c888fac399504c616542ad11df45de87e396a9fabe9d876ba230c1a42a3",
+  "sha": "10773ddd4cf8039465ab4f1c41f590ac5da91c6a65def9707ef4af23c828b388",
+  "t": [
+   "b_jerusalem",
+   "b_santiago",
+   "b_vaticano"
+  ]
+ },
+ "common/scripted_effects/00_bookmark_effects.txt": {
+  "c": [
+   "163103"
+  ],
+  "out": "dd879ecc13a39492274cf58824f2ddd086a9b5c1d0c60bc09c8f8dfd247078c2",
+  "sha": "97b10b114e5cbb96d07d939f9b5050167ac936001ac55591c671f54412d64e5f"
+ },
+ "common/scripted_effects/00_decisions_effects.txt": {
+  "out": "d9ef10be15db07686ece21203490d5d1c00dfcc42f03b48883c144904753b9bc",
+  "sha": "0ee9f0a96ea8826622e6bffc6164a3a9d497bb191c5945923bb54f3d1cb0e80f",
+  "t": [
+   "c_keve",
+   "c_krasso",
+   "c_north_riding",
+   "c_tunis"
+  ]
+ },
+ "common/scripted_effects/00_ep1_inspiration_effects.txt": {
+  "c": [
+   "107590"
+  ],
+  "out": "c6eb784b3f3f7fa939946a52ab3399a14f676e71ba333502ce88617e3b12a8f3",
+  "sha": "f44dcd9fbc1314d8119961b003abd45488c518ec5e53d8584025cd58e0cda76b"
+ },
+ "common/scripted_effects/00_gdp_guelph_ghibelline_scripted_effects.txt": {
+  "out": "1d546b834a7e9d04e2467eda7f2403a543a5094278a724222d76e3aa3c87cb75",
+  "sha": "534fe64f1484f48ad4b09c48048c79719a91158f13e60ea415a60c08d7e27297",
+  "t": [
+   "c_bologna",
+   "c_brescia",
+   "c_cremona",
+   "c_ferrara",
+   "c_genoa",
+   "c_guastalla",
+   "c_lombardia",
+   "c_mantua",
+   "c_modena",
+   "c_novara",
+   "c_padua",
+   "c_parma",
+   "c_piacenza",
+   "c_polesine",
+   "c_tortona",
+   "c_treviso",
+   "c_verona"
+  ]
+ },
+ "common/scripted_effects/00_holy_order_effects.txt": {
+  "c": [
+   "223523",
+   "von_bingen_1"
+  ],
+  "out": "e1765761ab2b35c91602e95845e25c3cfb19c187757e6bf1077c78d906383f1a",
+  "sha": "5263c19c1177b4a8bfb66694daa6ce1e7a32e023fad7c2e0c6ec1051bd420231"
+ },
+ "common/scripted_effects/00_major_decisions_scripted_effects.txt": {
+  "out": "72b6a44cc87dfd24e79233e627ba3b3c3e1b77b1614614dd6cd58b2dbfaeda4f",
+  "sha": "55fcd07ebeca0190a37cfc1a21c1237854d52d634b37f4dd57ffce4e095d6ee7",
+  "t": [
+   "c_BOR_berau",
+   "c_JAV_madura",
+   "c_PHI_sulu",
+   "c_amami",
+   "c_annandale",
+   "c_byzantion",
+   "c_cumberland",
+   "c_delhi",
+   "c_ile_de_france",
+   "c_lanarkshire",
+   "c_nice",
+   "c_orleans",
+   "c_roma",
+   "c_toulouse",
+   "c_ucinaa",
+   "c_westmorland"
+  ]
+ },
+ "common/scripted_effects/00_major_decisions_scripted_effects_3.txt": {
+  "out": "0342ccde50c61868efd490e378d626e32c3cbc12d655917455f3c27c54a2f396",
+  "sha": "33e9fe52f01ec14b8e97c08335db350f0b643426ca1770e91b3337de9591ac71",
+  "t": [
+   "c_balkh",
+   "c_byzantion"
+  ]
+ },
+ "common/scripted_effects/00_mongol_invasion_effects.txt": {
+  "c": [
+   "125501",
+   "172004"
+  ],
+  "out": "5eb8a8431b6f434f4ee661aff2eaa4bb7c325f3c4649b67a82f085dd0accac82",
+  "sha": "46ce2cf7b5f7bf00f3bcd9cb5c7d230e36970c94a8c89b7d38275195f39a9e23",
+  "t": [
+   "c_khentii"
+  ]
+ },
+ "common/scripted_effects/00_pilgrimage_effects.txt": {
+  "out": "5843e889d03b4162cba314b095a0509e2f88f5025e643d24b3ef2fcf03c5810b",
+  "sha": "35717b8666bbb7a3cbf0baa81824e0d79a64c4ed1f8925f8d2806d56cde3a0b5",
+  "t": [
+   "b_makka"
+  ]
+ },
+ "common/scripted_effects/00_pregnancy_effects.txt": {
+  "c": [
+   "japanese_yamato_54"
+  ],
+  "out": "e53a22e4ed2344bfa88d4b8309d19b498bb55abd5d1991a0c0831e2e33373a53",
+  "sha": "d9b73de268eccc38bc513ffeb622d20df1362b106c87f7af5ef5dc80de382b5c"
+ },
+ "common/scripted_effects/00_scripted_effects.txt": {
+  "out": "fe012afc0c8ba82af6c0e7d41cf4ba972cec90f81854728e828004ae3aac7300",
+  "sha": "ae086a16e3ef99b5c663a9075e274d0e56f36a45e0be2a8226a3bddd214a0361"
+ },
+ "common/scripted_effects/00_tributary_setup_effects.txt": {
+  "c": [
+   "107500",
+   "108500",
+   "159137",
+   "1700",
+   "188912",
+   "226000",
+   "303211",
+   "3096",
+   "34014",
+   "3924",
+   "90107"
+  ],
+  "out": "825ee2839d0be3701b73cd7a50533ea2e2ef7f9f7fed9c7c78f0696a5d30853e",
+  "sha": "ad8165517d4004162616098c557961de8630a4cce5584fe83b2a92f68ad95577"
+ },
+ "common/scripted_effects/00_war_effects.txt": {
+  "out": "1f5fddd975800b47d2b6564e2a753f68eaa5c70c68c4a05633ccb3533ad3b6c7",
+  "sha": "4d31b78b00ca0b8cba9c7bfd882ab6cdd0872d2121c828c0271a040c3e7a60ba"
+ },
+ "common/scripted_effects/01_dlc_fp1_scripted_effects.txt": {
+  "out": "c6d29fc103e4960d2f2adb04365af444a38f8c191f0ce947c1906136623cfc59",
+  "sha": "90119359463721ae964c915e8c28a77dc7353a42caf789efb449d101754777ef",
+  "t": [
+   "c_guines",
+   "c_isle_of_man",
+   "c_trandheim"
+  ]
+ },
+ "common/scripted_effects/01_dlc_fp3_scripted_effects.txt": {
+  "out": "953418f98d41a1b418513d2971c59b1a4482f142f822d67d337fe6b0ccc8b340",
+  "sha": "e60b07b02c8993897397c6b829130a425272633de478a1d51ef1a31e8111cd6c",
+  "t": [
+   "b_ahar",
+   "c_basra",
+   "c_tabriz"
+  ]
+ },
+ "common/scripted_effects/01_exp1_historical_artifacts_creation_effect.txt": {
+  "c": [
+   "107590",
+   "114",
+   "1282",
+   "1288",
+   "163064",
+   "167969",
+   "167970",
+   "167971",
+   "167972",
+   "167973",
+   "1712",
+   "1726",
+   "190171",
+   "30227",
+   "33350",
+   "33922",
+   "6018",
+   "6392",
+   "6394",
+   "6396",
+   "70491",
+   "70512",
+   "70523",
+   "71901",
+   "7727",
+   "7728",
+   "7729",
+   "7862",
+   "7893",
+   "90095",
+   "japanese_fujiwara_577",
+   "japanese_fujiwara_84",
+   "japanese_minamoto_seiwa_3",
+   "japanese_minamoto_seiwa_59",
+   "japanese_sakanoue_1",
+   "japanese_taira_kanmu_16",
+   "japanese_taira_kanmu_32",
+   "japanese_yamato_192",
+   "japanese_yamato_26",
+   "japanese_yamato_35",
+   "japanese_yamato_50",
+   "viet_ly_10"
+  ],
+  "out": "94c61b3c66221c69a73489b06740163a511b9b66a16a930ce27d4f35d6562db3",
+  "sha": "1a282fc32c2e79ed79ba52bbbd71b30d48cd68447faff079cff89b0d0e42384f",
+  "t": [
+   "c_nf_minamoto_kawachi"
+  ]
+ },
+ "common/scripted_effects/03_dlc_fp2_scripted_effects.txt": {
+  "c": [
+   "3206"
+  ],
+  "out": "50f4b8999342d7fec6da8690d8b3326281aabcde14c115bf008c78ffb56744ce",
+  "sha": "6120102b4d1811af44edebe52151671c7591528348986a3c4a23339cf4c54bce"
+ },
+ "common/scripted_effects/04_dlc_ep2_tournament_effects.txt": {
+  "out": "4619fd3ba0fc598980b734298f28407235cdb48c2a6cfe85d41968059e1a6721",
+  "sha": "5da1848b95171ea6cefbf41e78415f62dddbc234ac2265b4559f1a858c0a9801",
+  "t": [
+   "c_sutherland"
+  ]
+ },
+ "common/scripted_effects/04_dlc_ep2_wedding_effects.txt": {
+  "out": "8d8a79f183af8a242742bd760863016c7aead829403285a9688141c4d1ee6101",
+  "sha": "dc14fc969a86acd1da66af84a030322d749b1162f2ee882646e45d55f6eef37e"
+ },
+ "common/scripted_effects/06_dlc_ce1_legend_effects.txt": {
+  "c": [
+   "107590",
+   "159058",
+   "159835",
+   "163109",
+   "168130",
+   "168345",
+   "1700",
+   "180637",
+   "180645",
+   "188637",
+   "303250",
+   "40605",
+   "6392",
+   "7255",
+   "7627",
+   "82233",
+   "99"
+  ],
+  "out": "f943b62a72cec2f5b02454d3c55a3c6934b8fb7457a92537c26327d1e855ff98",
+  "sha": "c7bc2bef676824f5de4864ffcee0aef1f5d054312a67e22f1ba85850c0adb607",
+  "t": [
+   "c_ailech",
+   "c_anjou",
+   "c_athlone",
+   "c_breifne",
+   "c_byzantion",
+   "c_cornwall",
+   "c_desmond",
+   "c_kanchipuram",
+   "c_muluvagil",
+   "c_oriel",
+   "c_ossory"
+  ]
+ },
+ "common/scripted_effects/06_dlc_ce1_legitimacy_effects.txt": {
+  "c": [
+   "125501",
+   "mpo_mongol_1"
+  ],
+  "out": "297d6ea283fc769c4f48f0916d0865b5803a24443f479c7141f984a2477da508",
+  "sha": "c9ed47b9e083dedc937d021a0ed49bc304f93fac622f46795219260b71ccd656"
+ },
+ "common/scripted_effects/07_dlc_ep3_scripted_effects.txt": {
+  "c": [
+   "41702",
+   "90028"
+  ],
+  "out": "5a2b832901e9231544938203fb3a4105134070bdde1e76c2ac8299f882edef01",
+  "sha": "2aef14986ec9449d585be622c5c55a66990a24062fa5256b18cc6bf3958f8de1",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/scripted_effects/07_dlc_ep3_story_cycle_adventurer_ai_scripted_effects.txt": {
+  "c": [
+   "90028"
+  ],
+  "out": "015bd0c13f9e3664a69d1b274261a80b3d5bc42e288c4c3205617c4582d26d42",
+  "sha": "34bd62e9a2ab668f3f9b42ff6233b23ce84cedb3b81cdf03ac2b8ac605f3c9fb"
+ },
+ "common/scripted_effects/07_frankokratia_scripted_effects.txt": {
+  "out": "9bb6df2dac4efe5e72a527e06b234bb5b748723bc4dfee6c788c6827ce5620f5",
+  "sha": "3fcb28a427f33f81b136fe856d0af864feb6eb9819d9ea6dc873d1a683e6a48d",
+  "t": [
+   "b_constantinople",
+   "c_byzantion",
+   "c_cherso",
+   "c_dyrrachion",
+   "c_euboea",
+   "c_messenia",
+   "c_zadar"
+  ]
+ },
+ "common/scripted_effects/09_dlc_mpo_scripted_effects.txt": {
+  "out": "d033ae098f39cd6066f3bb60dc66231b9637142b6efa4934e3acec15e670fa9c",
+  "sha": "978f78ebe2cdf109c700f0e9eda433d918a53f69086354531f4b0db1a614d53a",
+  "t": [
+   "b_baghdad",
+   "b_breslau",
+   "b_bukhara",
+   "b_cairo",
+   "b_constantinople",
+   "b_genoa",
+   "b_khotan",
+   "b_kiev",
+   "b_krakow",
+   "b_nishapur",
+   "b_novgorod",
+   "b_pisa",
+   "c_baghdad",
+   "c_breslau",
+   "c_bukhara",
+   "c_byzantion",
+   "c_cairo",
+   "c_genoa",
+   "c_khotan",
+   "c_kiev",
+   "c_krakowska",
+   "c_nishapur",
+   "c_novgorod",
+   "c_pisa",
+   "c_venezia"
+  ]
+ },
+ "common/scripted_effects/10_dlc_tgp_silk_road_scripted_effects.txt": {
+  "out": "e6f48a77218508e8ac6d78cd559b74d5258049c0e354f42cb2f39b9ac2f1e75e",
+  "sha": "809aa71fd5da00aa87b89673795ef69212078e116b1d64fc5019165b5d09db93",
+  "t": [
+   "c_jingzhao"
+  ]
+ },
+ "common/scripted_effects/11_dlc_pam_scripted_effects.txt": {
+  "out": "2cb054fc32651d5b101be046884d08ea23bde0f1a8e1f456ff6a4ab1d072e289",
+  "sha": "cc7c43686a830f23eedcc998bcccbdb60c7981b896ddef3734cc32c9fadcc823",
+  "t": [
+   "c_roma"
+  ]
+ },
+ "common/scripted_effects/gdp_merchant_scripted_effects.txt": {
+  "out": "5a83bde062015724ba9407edc028023881c61eb15ac62135b2fccd232de6aac3",
+  "sha": "ced209ce2a5cb1c926445623feaafd830c7cdad47bfca11d69eca1824fd0feb0"
+ },
+ "common/scripted_effects/pam_antipope_effects.txt": {
+  "c": [
+   "et_milano_1066_1"
+  ],
+  "out": "1a740dbf41737a83c32d80f0b6cb5bd0f9b16808a5756e6564ca0000e30ef6be",
+  "sha": "b8444fc0944abe55f9ef05cf9e4a4392eaddc51c284d5f6f7db12a683b6f066c"
+ },
+ "common/scripted_effects/pam_effects.txt": {
+  "out": "1077235dc72ca07c90da3a0d6c885f599e7fa0d66f353d95f253547478490f5c",
+  "sha": "cb7b3e3d3ab86430d40d2df3d041ec83e9af1164842bc638fb485d93187bcb2c",
+  "t": [
+   "c_jerusalem"
+  ]
+ },
+ "common/scripted_modifiers/00_faction_modifiers.txt": {
+  "c": [
+   "73683"
+  ],
+  "out": "1bd8795dded03358e6b2bb6a2ecd3f7a06bc4bcae2e5424d1edfd5d278615b3d",
+  "sha": "10531d5aac465d16b1e44e0cc2f3f80af3da1dbe80a96994c8c3fac0db4c94cb"
+ },
+ "common/scripted_modifiers/00_marriage_scripted_modifiers.txt": {
+  "c": [
+   "122"
+  ],
+  "out": "12dd70728e4022afc1962f88053143400136a1d897731ddba50a6679b776202b",
+  "sha": "f0f363566c92f689adb5fd14d17a6ef315ea8e1e4edf1552701543838b6c55de"
+ },
+ "common/scripted_modifiers/00_scheme_scripted_modifiers.txt": {
+  "out": "55de8ea9ebf8f006e6a9aa15473b5df945192065020c8f179ed0798fbb80edb5",
+  "sha": "6d26aaeed9bdd5772f661b3862a226add999385ae7ff4d91c9617d52636655df"
+ },
+ "common/scripted_modifiers/01_bp1_scripted_modifiers.txt": {
+  "out": "cb284dea02e03bb8aa89d5ed3a727a9d381be83e74107c59ddde22fedc043fd3",
+  "sha": "4fbc9e74a753d87800c4a301b4831958f91016400f7bc6e76c1f587985cdaa2d"
+ },
+ "common/scripted_triggers/00_artifact_badge_triggers.txt": {
+  "out": "f6c00d4e01fbb30ffc1114589244ac41e6ecc530e704f9068902a301d878a51f",
+  "sha": "8c2a71ccee0162d77fdae0e9e390498f5e388b82b5143ac2464c78f47c9e3e94",
+  "t": [
+   "b_jerusalem",
+   "b_santiago",
+   "b_vaticano"
+  ]
+ },
+ "common/scripted_triggers/00_coa_triggers.txt": {
+  "out": "6825d36118a6bafe209cc788344f7becb4eb9e9d8113ae4253bcb99be6418bbe",
+  "sha": "827bef1da45ef330e57857fb6339e258a78fcb9e582b1e377e958106d5f80c07",
+  "t": [
+   "c_isle_of_man"
+  ]
+ },
+ "common/scripted_triggers/00_game_rule_triggers.txt": {
+  "c": [
+   "90028"
+  ],
+  "out": "6821d9d0800c243150fd5787e4aad036b93df03cca734ca02b63be903305e916",
+  "sha": "f5e1196c2ac733b2fa2ede15635d3699829921c4c5b826d916dab10d6334e0e4"
+ },
+ "common/scripted_triggers/00_hunt_triggers.txt": {
+  "out": "3ee2473f00ee145247ca4d8a51d8a151df635641fad61c29f5dd18a47ee73f22",
+  "sha": "565f96a7ea3a8072baba7d93903cd154e849d92f000cb9c04e66b600f8809063",
+  "t": [
+   "c_dahlak",
+   "c_faereyar",
+   "c_hormuz",
+   "c_lesbos",
+   "c_maldives",
+   "c_malta",
+   "c_naxos"
+  ]
+ },
+ "common/scripted_triggers/00_laamp_triggers.txt": {
+  "c": [
+   "41702",
+   "90028"
+  ],
+  "out": "74010c4e0d419f11b99868894a867592cb34ac226a6cfc934719db653c210156",
+  "sha": "5cb7005cdb491ef55ab1f55616c2da3e0dc81f584bee62d2ed1b4a5c7374090d"
+ },
+ "common/scripted_triggers/00_pilgrimage_triggers.txt": {
+  "out": "7a1616c2fe359dd1b0174a7cb18d3678535d9905dfa195760f3d30d094a0f84e",
+  "sha": "5d9058814175bcf018c659be2565f6f6edd3fa06bc2104d474f109cb12ec740a",
+  "t": [
+   "b_makka"
+  ]
+ },
+ "common/scripted_triggers/00_title_triggers.txt": {
+  "out": "70907e6201ccfd7b66797f819b1c441910abc1e4dc541ca35961d78d9d8080ed",
+  "sha": "89c413abae093ed1d7936e8da6d1a8ee32c8bec9b451ae9297046bc03f500bb3",
+  "t": [
+   "c_roma_urbs",
+   "c_venezia"
+  ]
+ },
+ "common/scripted_triggers/03_fp2_scripted_triggers.txt": {
+  "out": "faafa013556d18bb46beb90d1573a39ef73d921497614593551e0d8dbfb2fb57",
+  "sha": "27ac0becbb1efb22a9640f8e4e9be094a37692b2de93707f5d03c33527bec914",
+  "t": [
+   "c_lyon",
+   "c_toledo"
+  ]
+ },
+ "common/scripted_triggers/07_ep3_triggers.txt": {
+  "c": [
+   "3096",
+   "41702"
+  ],
+  "out": "6b3cf103a281367328337a671f8232408050bb94ff5401527102b3f1a1e221bd",
+  "sha": "d3c09e50738884ef51da954fc53ac2daad67c95c98dd2820a8d0456a13fd3ca4",
+  "t": [
+   "b_constantinople",
+   "c_byzantion"
+  ]
+ },
+ "common/scripted_triggers/07_frankokratia_triggers.txt": {
+  "out": "01f3f3136873a613a79ca8fb084e7e37d1b822e14b57ffbc9b0028317bf6402d",
+  "sha": "a232c128c5088a3a46753ef6fae56b7daa8b16d8ee046abfec36691859f3a5ac",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "common/scripted_triggers/gdp_republic_triggers.txt": {
+  "out": "189e436de648ac216e627a709ea0c0983db0d9a8d417a68bc541064fe48006f5",
+  "sha": "b93d655acd7ea2a26f528631f5b01650b38dddabad066b81823b3f6760061ab8",
+  "t": [
+   "c_amalfi",
+   "c_ancona",
+   "c_bremen",
+   "c_genoa",
+   "c_gutland",
+   "c_hamburg",
+   "c_lubeck",
+   "c_pisa",
+   "c_ragusa",
+   "c_venezia"
+  ]
+ },
+ "common/scripted_triggers/pam_scripted_triggers.txt": {
+  "out": "ba78ad9b57c10f44eb585262c9eafb85edd323c0e787b322ad88073d2ac7c99a",
+  "sha": "3c55a73083ef6c00549e4d1db995a6f26d464279f7fec60e2ea144b3a133c5b5",
+  "t": [
+   "c_antiocheia",
+   "c_ile_de_france"
+  ]
+ },
+ "common/situation/situations/gdp_guelph_ghibelline_situation.txt": {
+  "c": [
+   "11030",
+   "1118",
+   "112600",
+   "1530",
+   "1610",
+   "212501",
+   "212600",
+   "212960",
+   "213007",
+   "213100",
+   "213110",
+   "213520",
+   "213600",
+   "223597",
+   "71264",
+   "71810",
+   "7757",
+   "7804",
+   "91416",
+   "asinelli_1",
+   "beccaria_1",
+   "bonacolsi_1",
+   "carpineto_1",
+   "cisalpine0153",
+   "cisalpine0158",
+   "cisalpine0204",
+   "cisalpine0208",
+   "cisalpine0778",
+   "dalesmanni_1",
+   "guidi_1",
+   "osa_1"
+  ],
+  "out": "6fd4ec2192cdfa8595a96991c3086ddbcd197840905bbcd6845319d6f42602e2",
+  "sha": "88274a09c11ec12f43d989f912ebaecb804a3ea34d600180cc9602a515b0353e"
+ },
+ "common/situation/situations/tgp_silk_road.txt": {
+  "out": "cd119453953a657cf4103a498e641ab3af6659973bf7740c59bddcf8994ab374",
+  "sha": "ba4cbab49d027022648b39b600fb8100de54c0fd60671076dd72139ca69aa9b9",
+  "t": [
+   "b_dunhuang_2",
+   "b_gurganj",
+   "b_hamadan",
+   "b_herat",
+   "b_kashgar",
+   "b_lahur",
+   "b_potala",
+   "b_tabriz",
+   "b_zhouzhi"
+  ]
+ },
+ "common/story_cycles/ep3_story_cycle_adventurer_ai_contract.txt": {
+  "out": "11d017ed33cefbafcacbf093f0405af3850742bedc80d1e5b7d8ade9967905d6",
+  "sha": "4097d57324eacce5ba61467bb7dba47be0e2f14573f9b71ba39caacf7bdd1562"
+ },
+ "common/story_cycles/ep3_story_cycle_harrying_of_the_north.txt": {
+  "c": [
+   "90028"
+  ],
+  "out": "7fe9bec2642ee491702362cc8b46fa576bee6e8ec07f74a6a58757c038be99b7",
+  "sha": "46730de249e13ce58937e59a88b8903c9840f063537928c157282f9c3e8eac6c"
+ },
+ "common/story_cycles/ep3_story_cycle_violet_poet.txt": {
+  "c": [
+   "andalusian_0003"
+  ],
+  "out": "a41874e2be80730b34792f1256163706263b055426a80e09fc650e72716148de",
+  "sha": "e78fe2f68151adbb7dff24fd2a0694eb2b0a27eea08dc588a2166323a1465a1d"
+ },
+ "common/story_cycles/pam_story_cycle_slavic_rite.txt": {
+  "c": [
+   "slavic_rite_cyril_1",
+   "slavic_rite_methodius_1"
+  ],
+  "out": "fce1f5727f79c57d77ca1af4d78d120b21579172766324e7f12465690a76b8ec",
+  "sha": "28f77e83db2064e9cba075645f6dc3bb98c18fca432ade362564500761997243",
+  "t": [
+   "c_brno"
+  ]
+ },
+ "common/story_cycles/story_cycle_almohad_invasion.txt": {
+  "out": "534a443745977389adf0860e30329410126b1d8415196b82f208dbb6b3c24bc9",
+  "sha": "b2d099efdc07fbfe26cd5c760619982a7e6d6079e7b4e6130a9a893058aff9c7",
+  "t": [
+   "c_marrakesh"
+  ]
+ },
+ "common/story_cycles/story_cycle_conqueror.txt": {
+  "c": [
+   "140"
+  ],
+  "out": "7f2052a0474454b33762bacc7a8d9f7606e67bdcade125988e1f4999cd95513b",
+  "sha": "40c8192d5302f54840f61735b98d44f1ce06da34d67f124bd58aaba6543b7f50"
+ },
+ "common/task_contracts/laamp_extra_contracts.txt": {
+  "out": "01d89c7e080ffd8af9ed14824768818497473351fc5412b093ab0fe1724e3a5d",
+  "sha": "2e1a62500bf587aeaf413b413f1352f0fca7c1b6ad90eb89b12009b2e2af3618"
+ },
+ "common/traits/00_traits.txt": {
+  "out": "a2a90d622174fd66669af1054e1f64b719b43e1b58f3cdcfa0fa768d56f6b5de",
+  "sha": "e9dc1ac792feff4a646a423fb0301faae845349db435e2abcc132e8967dccb8e"
+ },
+ "common/tutorial_lesson_chains/00_tutorial_lesson_chains.txt": {
+  "out": "73af7a1eabe423a1ae24406f92a4f8a6c149a88a42e38f50f2de56f69abafebc",
+  "sha": "dea27c0e2f64fc07557aeec7bbb922da0da983c3f452bbba8897c03cf2d96d3f",
+  "t": [
+   "c_nf_qin_79E6_4"
+  ]
+ },
+ "common/tutorial_lessons/00_tutorial_lessons_basics.txt": {
+  "out": "fa4e4e1722a5e21b0b4adba5013f0ca5fb5071131234967a51d017ddf314d9a9",
+  "sha": "94273ce1f4b6f499cfdb76c2d2c8c15ec8c2ad25cfe73c013a982facce320b6a",
+  "t": [
+   "b_emly",
+   "c_nf_qin_79E6_4",
+   "c_ormond",
+   "c_thomond"
+  ]
+ },
+ "common/tutorial_lessons/00_tutorial_lessons_china.txt": {
+  "out": "0e905bc7115e5cf31f4e419252b7171aed4f59d984f96af9220f1a40b13452d2",
+  "sha": "6f2e0cb44edcbf5dc0c9b1e7a4ba3efe7e72d6b6faf24d5b59726cfadcdc6bd0",
+  "t": [
+   "b_jiangdu"
+  ]
+ },
+ "common/tutorial_lessons/00_tutorial_lessons_reactive.txt": {
+  "out": "2e677e4b1a85cd2bbc1a46bea0657e6c7ea114e8e9fae1cc9d99e6763a32a2e9",
+  "sha": "f8183512d90a30a097292aca6905298fa4e14057dbc9e7dae442fb8ae8fcaf4a",
+  "t": [
+   "c_desmond"
+  ]
+ },
+ "common/tutorial_lessons/00_tutorial_lessons_war.txt": {
+  "out": "6972c7edd4b04d11b2aec380717abf56e9432b69734d62b8089b051ac2c6e93f",
+  "sha": "950e0fb055f22dbea77c923e6672f0f69c8d66090a30a2a2257869bc5b694dc6",
+  "t": [
+   "c_desmond"
+  ]
+ },
+ "events/activities/coronation_activity/coronation_events.txt": {
+  "out": "2919bb84abd26ba1313e871244d6d9eea13684b4ab036e497607eb211b3f1534",
+  "sha": "30917d7d364520a4095d160032c95ac4bf25434c6c3f3d71e75ec7d1b529f06a",
+  "t": [
+   "b_aachen",
+   "b_constantinople",
+   "b_krakow",
+   "b_london",
+   "b_paris",
+   "b_reims",
+   "b_vaticano",
+   "c_byzantion"
+  ]
+ },
+ "events/activities/coronation_activity/coronation_events_1.txt": {
+  "out": "82f2928445601ec93fc655cfbb5e08af91be9b85ff3f13c2b9207f28cf13fe90",
+  "sha": "d81f334c40d52328a9e153488596482236f70e428779832417b0b80e07178f71",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/activities/coronation_activity/coronation_events_6.txt": {
+  "out": "a4cd9e18159f9378bdf086d2de72b327db93177a9924b16cd484a5d55c24bf9d",
+  "sha": "25a29a7c58d3deebf0d1fd7057cf6b390529f5e7963329ee2261137c9791b464",
+  "t": [
+   "b_constantinople",
+   "b_london",
+   "b_reims",
+   "b_roma",
+   "b_vaticano",
+   "c_byzantion"
+  ]
+ },
+ "events/activities/coronation_activity/guest_intent_coronation_events.txt": {
+  "out": "e8d5646697fc32fc447531c5a29ab42f4b2431ab1fe394f8dd43f5687b19f51b",
+  "sha": "83f4f4a8b9fc2147f338fca101b9e5f06a777035bd4af1acc9f71f27280ad85b"
+ },
+ "events/activities/ecumenical_council_activity/pam_ecumenical_council_events_josh.txt": {
+  "c": [
+   "145292",
+   "7893",
+   "saint_0001",
+   "saint_0003",
+   "saint_0004",
+   "saint_0005",
+   "saint_0008",
+   "saint_0010",
+   "saint_0011",
+   "saint_0012",
+   "saint_0015",
+   "walpurga_6"
+  ],
+  "out": "6cfa60ff9f928de492fcdbfc5249635cbfa21b2b9f696842229ce9a0e593e2c4",
+  "sha": "193ae7a3e044d36d7acbb958554338d5bc7f0e85678807b93335d142233fb0fc"
+ },
+ "events/activities/feast_activity/main_events/feast_default_events.txt": {
+  "out": "8dd79b68f7a0dbbfa98e95e26fa25ca57e90af651932571ea8ca377b4cc483e0",
+  "sha": "cddc939fcb1ce088b738659180962e2929387b25e18c6db3012c2aac5af2885c"
+ },
+ "events/activities/hold_court_activity/hold_court_events_general.txt": {
+  "out": "487252cc480ebadabda5e8d64bfaa76e99cb604db747c41a3388febcb5dd2ddf",
+  "sha": "7a879e3e648b47d18de3632895520d132f7f2bc4380ec38dabd2fbe41592310a"
+ },
+ "events/activities/imperial_examination_activity/emperor_prep_phase_imperial_examination_events.txt": {
+  "out": "93a6e0017e2fa6f87ec1fa14c1ea9d91425e24c0aec8fb65049b36965c9a9aa4",
+  "sha": "a42821c78b8b476d0fbe16d117ae50d699185abd1c3355dfe1835fc3acadca73",
+  "t": [
+   "c_bamian",
+   "c_chalkidike",
+   "c_tsushima"
+  ]
+ },
+ "events/activities/pilgrimage_activity/hajj_events.txt": {
+  "out": "a6cc24ecf6412f6b6c161feb0db3fdc277541b7307c3e00bc56b5f1445126a17",
+  "sha": "bbbed2e19cf9d1a4370ce1f6d2d016000ff2907bdfc25bf7dae7def331692c7a",
+  "t": [
+   "b_makka"
+  ]
+ },
+ "events/activities/pilgrimage_activity/pilgrimage_events.txt": {
+  "out": "ae40e3414f66a6e016a24be482a594be399cbb1981ba7280ce7c89c03cf30523",
+  "sha": "2f5c5e1e35b3024ba4ffcaa8de16c054869783f072d79bb057ada2fa81e712ab",
+  "t": [
+   "b_jerusalem",
+   "b_makka",
+   "b_santiago",
+   "c_alexandria",
+   "c_ayodhya",
+   "c_baduspan",
+   "c_byzantion",
+   "c_dvaraka",
+   "c_gaya",
+   "c_jerusalem",
+   "c_kanchipuram",
+   "c_kusinagara",
+   "c_mathura",
+   "c_medina",
+   "c_paderborn",
+   "c_radha",
+   "c_roma",
+   "c_sinai",
+   "c_sthanisvara",
+   "c_ujjayini",
+   "c_varanasi"
+  ]
+ },
+ "events/activities/pilgrimage_activity/pilgrimage_events_seasia.txt": {
+  "out": "a6f23300fba893ca69c8aca5e6e09ea86cb749c6b7055d6d96458be70fcac40b",
+  "sha": "dd1a8b65407583e9719b4f34e6d791f815d8f78e39c98e27f458590b967867be",
+  "t": [
+   "c_magadha",
+   "c_mecca"
+  ]
+ },
+ "events/activities/tour_activity/tour_phase_host_a_dinner.txt": {
+  "out": "8cd7cfab2fec3cc8c13e52372aaa377b2d5526a09391464f39ed1135b192f276",
+  "sha": "e4233de8464dbdd267ad031866740a8cb7f1d00b90349ea533ad8f296c271779"
+ },
+ "events/artifacts/historical_artifacts_events.txt": {
+  "c": [
+   "108501"
+  ],
+  "out": "a05599705e0419c146b243aea295679f48425cb6fb862bea32896838d75561c3",
+  "sha": "7c797512d7bcf522199aa05a2d832b76d4f7dc9faf9bfa7b4f3bfa9dc754f431",
+  "t": [
+   "c_cordoba",
+   "c_mazandaran",
+   "c_nf_fujiwara_ashikaga",
+   "c_nf_fujiwara_kanin",
+   "c_nf_fujiwara_oshu",
+   "c_nf_fujiwara_uona",
+   "c_nf_minamoto_kawachi",
+   "c_nf_minamoto_kiso",
+   "c_nf_minamoto_seiwa",
+   "c_nf_taira_kanmu",
+   "c_santiago",
+   "c_toledo"
+  ]
+ },
+ "events/birth_events.txt": {
+  "out": "e6a665f2a163d903203c1b82a1b8435f70e58c8f5e0f95a3488bde2f2a843df4",
+  "sha": "8933122ea433dfa27f878b96dd44336af1d4c819f06d7bb007319598abdb9226",
+  "t": [
+   "c_byzantion",
+   "c_roma",
+   "c_roma_urbs"
+  ]
+ },
+ "events/decisions_events/iberia_north_africa_events.txt": {
+  "out": "2f30e6c75b89b0fcde34485126e41cd7cb61a8c97724b7d7cea2082995bbce5c",
+  "sha": "62f985fd1bde1c1ec34e6b5b1aadf54b9a0d6562ba4346cbc3fb59e356782a70",
+  "t": [
+   "c_alto_aragon"
+  ]
+ },
+ "events/decisions_events/major_decisions_events.txt": {
+  "out": "b5c3ad15c5fa80824445991571992e58e13d56b0a5c281e03971ef16f0f177e3",
+  "sha": "ab7ff7f38141f6bde918f95de5137f2af9832f87780016f2b02316d9556b6f25",
+  "t": [
+   "b_bologna",
+   "b_cairo",
+   "b_cambridge",
+   "b_coimbra",
+   "b_fes",
+   "b_madrid",
+   "b_napoli",
+   "b_oxford",
+   "b_padua",
+   "b_salamanca",
+   "b_siena",
+   "b_tirakka",
+   "c_algier",
+   "c_murcia",
+   "c_tripolitana",
+   "c_tunis"
+  ]
+ },
+ "events/decisions_events/middle_east_decisions_events.txt": {
+  "out": "c3d3f6e96673a75489c5a92a67af1ec7f8ff72ffe9327e27108d2ec4a7bd9836",
+  "sha": "e9b8ab23d733c9d53ffda40a0b7f43257c7b12c472d1d849741468da172f4736",
+  "t": [
+   "c_mecca"
+  ]
+ },
+ "events/decisions_events/middle_europe_decisions_events.txt": {
+  "out": "4ab37728580bf777883bdf1334a9e9142a36928bd2d96b19def428ce63e45c2d",
+  "sha": "be122bf167b7ed4bf4eb126fce36dbc14353e42ffacddd19f39efb3eb9dc1951",
+  "t": [
+   "c_napoli",
+   "c_palermo"
+  ]
+ },
+ "events/decisions_events/mpo_greatest_of_khans_events.txt": {
+  "c": [
+   "125501"
+  ],
+  "out": "193eb34fca427eceb3418159399b7986308f2eb291c7f2849426617bb9d2cf43",
+  "sha": "ac498d4e4dedbb8e26de68854568cdbf5188fa4aa34fd5c14b24aa4b3ce3ea8d"
+ },
+ "events/decisions_events/roman_restoration_events.txt": {
+  "out": "fd7c4c675e01d49b4ad56a1896679df8bac780564e40b984e3c03052f5c7f074",
+  "sha": "1da4328e30956fa5ff945e108f6d3cd75ac11ef724f99ea73d93fceb5912cb38",
+  "t": [
+   "c_alexandria",
+   "c_antiocheia",
+   "c_byzantion",
+   "c_jerusalem",
+   "c_roma"
+  ]
+ },
+ "events/decisions_events/south_asia_events.txt": {
+  "out": "1a159cda25620299a583f10b8cd42ca6089d27e3a4d18dd8403549d0e0b647fd",
+  "sha": "33983e721c295b4dc8a50026a701861e5afb879a3a3f3379019474ffb29ef4fe",
+  "t": [
+   "b_indraprastha",
+   "c_delhi",
+   "c_lahur"
+  ]
+ },
+ "events/diarchy_events/diarchy_events.txt": {
+  "c": [
+   "188912",
+   "3096"
+  ],
+  "out": "41d7469584ff25bed187865615d82f4a0540663267c4b2a3e43a9ea98892de04",
+  "sha": "c9fa5a24fa3cd4172097fe96d3d4717ce53d9429edbecf2b217e725105ee37e1"
+ },
+ "events/dlc/ach/ach_coronation_events.txt": {
+  "out": "1d3eaa2ed6577a2337be64792a2c890e0e8611fc3f3c48226dc9200550c9981d",
+  "sha": "b5ae78ea96dbd9aa3f9b4c513d6675ebb06c90522ac89337e161ec01a919bb6e",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/bp1/bp1_house_feud.txt": {
+  "out": "e79a6b6eb2ee70e7b068bc9f252aa095506fb44fb55b029f2eb09238d716cd16",
+  "sha": "132eae8efaff7a4870ad85109cf11cf5e7619edcc8476531bc4826bb8c37421f"
+ },
+ "events/dlc/bp1/bp1_yearly.txt": {
+  "out": "1202620e1d7f5e3deada3aebdc959e8b3b55122a8dad77f00a78bf254adba279",
+  "sha": "5a32eb83d1247408ef52fc8c89d248fe706d16648de1fa567de5dfcb8210926d"
+ },
+ "events/dlc/bp2/bp2_yearly_events_6.txt": {
+  "out": "c5cf406805d64220704d7eaf5de7862fb2043caae2f372c59435acb44af79727",
+  "sha": "2583fd7d71767a892ba78009bfce2244937e8f7117bb61df7e216f867e62c8e3"
+ },
+ "events/dlc/ce1/epidemic_events.txt": {
+  "out": "0d7a36cf39a7bbb64fc080622a10a2cf1878255b9cf9c7a6182754fed74abe7d",
+  "sha": "98d255e9ca3f8767c0d583b8f58c3becb9f91e913a55bab266365471b3683555",
+  "t": [
+   "b_cairo",
+   "b_constantinople",
+   "b_kanyakubja",
+   "b_london",
+   "b_paris",
+   "b_praha",
+   "b_roma",
+   "b_santiago",
+   "b_toledo",
+   "b_varanasi"
+  ]
+ },
+ "events/dlc/ce1/epidemic_events_2.txt": {
+  "out": "928de0898ac41b62a5669e51ab799c75889b3080911abaf4c76b48c47171b50b",
+  "sha": "527670ae8e80b845ce76a4f73685590aa81f6df9ab70d7ae935616d1adbd7e24",
+  "t": [
+   "c_aachen"
+  ]
+ },
+ "events/dlc/ce1/legend_spread_events_veronica.txt": {
+  "c": [
+   "159835"
+  ],
+  "out": "d5a30b2147051209ab888fb4a7eab15c12471465cf05e11d589f7ba02c463f7c",
+  "sha": "400dc01f05492128b614ebc8d835789805fb0bbf9b18609d78efca596b2fb98e"
+ },
+ "events/dlc/ep2/wedding_events/ep2_wedding_events.txt": {
+  "out": "3b56b12fdf076a31b52e0a0dacef15850aa71b676936c5acbad5abbb34905833",
+  "sha": "812064c51ade45df1a8ed7c792cfa92f578dee5d1968e85784ca7dbe368fdd6b"
+ },
+ "events/dlc/ep3/ep3_decisions_events.txt": {
+  "c": [
+   "andalusian_0003"
+  ],
+  "out": "66684ba6ba3b55a3793c4afac2407f7ada5479117ad07ae81c452e5e44390946",
+  "sha": "b717c09795aa03c0c92c214a80c3ba7169ad16317eb4e709a0265104426dfa54"
+ },
+ "events/dlc/ep3/ep3_emperor_yearly_2.txt": {
+  "out": "81abbd207ef49cb65080b0cae9b201783a9afd15055453e45bc86adc74c0877d",
+  "sha": "8b279776add37d6361b6e649c3c61904f07bba2a4e087d39cc23dc3918f7d9d1",
+  "t": [
+   "b_constantinople",
+   "c_abbadan",
+   "c_alexandria",
+   "c_antiocheia",
+   "c_bari",
+   "c_byzantion",
+   "c_chandax",
+   "c_cumberland",
+   "c_edessa",
+   "c_jerusalem",
+   "c_lombardia",
+   "c_murcia",
+   "c_northumberland",
+   "c_ravenna",
+   "c_roma",
+   "c_roma_urbs",
+   "c_siracusa",
+   "c_tangiers",
+   "c_tourraine",
+   "c_trier",
+   "c_tunis"
+  ]
+ },
+ "events/dlc/ep3/ep3_emperor_yearly_3.txt": {
+  "out": "299a1f785ebbde0782127f2008a3ce8a7e3528817858d9c23b4e9718e0603f83",
+  "sha": "d2d5580cc4dbba78de82ce9ee93cc377ca132cc9c21184719a94a8477b1b5e9c",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_emperor_yearly_8.txt": {
+  "c": [
+   "70502",
+   "70512"
+  ],
+  "out": "b250d51b9cd0b5d753cd2e3c57fdc6051e5c20465d20e20855017b509f8e7af6",
+  "sha": "81a901f1c7ac6013588770310d995df4510439c0862716d95979908c269d5efe",
+  "t": [
+   "c_abydos",
+   "c_bithynia",
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_frankokratia_events.txt": {
+  "out": "7f00ecc6d51ea7aa56fd542d9f0c57d3bf4c3892823f57263dfeedc91ea4d26f",
+  "sha": "0112af399d710516aca2f1f7e305bf2530be559f8b1d2b26d94f97ec83a55996",
+  "t": [
+   "b_constantinople",
+   "c_byzantion",
+   "c_cherso",
+   "c_dyrrachion",
+   "c_euboea",
+   "c_kalliopolis",
+   "c_messenia",
+   "c_zadar"
+  ]
+ },
+ "events/dlc/ep3/ep3_governor_yearly_3.txt": {
+  "out": "ec4859038fafc95bfa80495bc47d3a639242680e0d9ba72a459ba71d5c95fee9",
+  "sha": "cc6beecbed7bb59bc871c4c647eb5fa3a65ccb804b282cf70c391d2e6cf5c1a7",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_interactions_events.txt": {
+  "out": "23fa4b6d220ee638169cc3a0a9c3c35bed16e42ad2afd45e6510ab3229a02f77",
+  "sha": "d79ee379fdcb5ab0983c1076073a91375cfaf7bcd4b3222e58a48a8a60200172"
+ },
+ "events/dlc/ep3/ep3_laamp_decision_events.txt": {
+  "out": "7e10a06226e11cdf1f09705ee6d1dc001c02a64b40ca885c5c6d8260e89c27f2",
+  "sha": "05e00b196d13672cc75b826ea47336cb97ea98fdf915e7daf580babcb51ba7e9",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "events/dlc/ep3/ep3_laamp_events.txt": {
+  "c": [
+   "102531",
+   "114",
+   "122",
+   "140",
+   "161266",
+   "172",
+   "175",
+   "364",
+   "90028"
+  ],
+  "out": "d4506e6610e9870822fdaeeee1f81005f5a02fe75cd331f0aa40415ab25d7285",
+  "sha": "6789e94008938271f5a81277f35742c7da1b7d3fc940b11b0e03722ae4d79b76",
+  "t": [
+   "c_zichia"
+  ]
+ },
+ "events/dlc/ep3/ep3_laamp_flavour_ewan_events.txt": {
+  "c": [
+   "easteregg_anna_johansson",
+   "easteregg_chad_uhl"
+  ],
+  "out": "ff2c13a6d7fceab6f92d780403bb13f107cf853c7c0396d1bbaf16b1cd46d6b9",
+  "sha": "937decba40613b8c78748a98359aa20c9d51bc81c574050ed61d9fc2d8c0a635"
+ },
+ "events/dlc/ep3/ep3_roman_restoration_events.txt": {
+  "out": "c47a3a042d6a3301ffdb3092dfb38f376a088c8a6fb09d5f4313c280c7371dc1",
+  "sha": "d6b4f9630c21fa83d13d1ec5c50d1096971724eb8aff4356adeb1fd0b3fd2615",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_story_cycle_admin_eunuch_events.txt": {
+  "out": "5d46b6893276ab5b3975f46906363c4757da9ef60906451031fc6ab0c30943d0",
+  "sha": "54105830a82d802d039cb58cce92663b5c39abf5043fdecc684fbcdde22d25fa",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_story_cycle_grand_ambitions_events.txt": {
+  "out": "784096be426f42fba9968d2dc73c814f5c484be63c10594e68033d2d906a646c",
+  "sha": "e5058bf66c578acab82ef6d7299f7d03c29b22d2c99fa243e13f3e117685b93d",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/dlc/ep3/ep3_story_cycle_harrying_of_the_north_events.txt": {
+  "c": [
+   "140",
+   "90028"
+  ],
+  "out": "882cad69c092845f7f450410bf5081891a6d374ad5442571a4db727d1655599e",
+  "sha": "f08000efdf5a9aefd528b6662141fa50870be1e2cc3692e319b798c78c3877cc",
+  "t": [
+   "c_bedford",
+   "c_cambridgeshire",
+   "c_hertfordshire",
+   "c_leicestershire",
+   "c_middlesex",
+   "c_northamptonshire",
+   "c_nottinghamshire",
+   "c_west_riding"
+  ]
+ },
+ "events/dlc/ep3/ep3_story_cycle_violet_poet_events.txt": {
+  "c": [
+   "andalusian_0003",
+   "andalusian_0004"
+  ],
+  "out": "4d1b0c30506a351cebc20db6ea03021bfad4a9dd297ced29dad2ed07c1f2c612",
+  "sha": "0bfac05b5f1671e700bdd7e65bb05957febed30d4a2392afebdca76c515afd6d",
+  "t": [
+   "c_toledo"
+  ]
+ },
+ "events/dlc/ep3/ep3_travel_events_3.txt": {
+  "out": "214766a7bb777fe6a5b2c7109147c725b0c3ea69ef064da654f58698346e982b",
+  "sha": "61f1233ecd459fd2d168b5f77583ce084ff7415199b6d8f9573d612b06859f14",
+  "t": [
+   "b_baniyas",
+   "b_irbid",
+   "b_jarash",
+   "b_kaisereia",
+   "b_maab",
+   "b_nablus",
+   "b_tiberias",
+   "b_tyana",
+   "b_zurra"
+  ]
+ },
+ "events/dlc/fp1/fp1_major_decision_events.txt": {
+  "c": [
+   "144000",
+   "166044"
+  ],
+  "out": "70801d53bd380e470188f47c3644882aca7b39b30aff25f87be4e66da5f6302b",
+  "sha": "c93b15c4253f37d51fb168b65526db2dfe38e8f4759b92db795cdfca0315b089",
+  "t": [
+   "c_kiev"
+  ]
+ },
+ "events/dlc/fp1/fp1_scandinavian_adventurer_events.txt": {
+  "c": [
+   "144000",
+   "163108",
+   "163110",
+   "163111",
+   "163112",
+   "163119",
+   "168609",
+   "242",
+   "40605",
+   "6811",
+   "6878"
+  ],
+  "out": "1123bc1d185b840c3824e422b7f92de540d6a81bff3f952d1b15f507f57eb686",
+  "sha": "621d1425e68945c906848982bb74399260b00f9cbf87a0ccebe4eb1e43f2801f",
+  "t": [
+   "b_lister"
+  ]
+ },
+ "events/dlc/fp2/fp2_el_cid_events.txt": {
+  "c": [
+   "107590"
+  ],
+  "out": "a28918d50a6f1dcddfe78779722f3c13127a0a88fdc6af692038c82ed40bf3cc",
+  "sha": "b046d9ff13e10c25efe1ea1dc36f389d2f14e7deaffc3acd20cad43dec3bbb3a"
+ },
+ "events/dlc/fp2/fp2_lyonese_monk_events.txt": {
+  "out": "c63cdad27d33c71a6223204c61d28b8c0c9d50911e88fe62da93b32303c5c78d",
+  "sha": "1145de9952f22a33c9967d6e64043065db13e92da75c64f449a4c9c0a9a9c99a",
+  "t": [
+   "b_roma"
+  ]
+ },
+ "events/dlc/fp2/fp2_other_decision_events.txt": {
+  "out": "cc62f268ff4b78a45e568c8b854e49bf7fbb6bf97907f84a34dfa08378c8b296",
+  "sha": "f2655eed1e998debf144d7221dac8996ce2b1976fc35f139bf2785d4e98ab25a",
+  "t": [
+   "c_toledo"
+  ]
+ },
+ "events/dlc/fp2/fp2_struggle_events.txt": {
+  "out": "c6b1724b16794f95a352bb9f6985c152c06d1c8677db05b870e64a10bdb75974",
+  "sha": "ce59585b993f45ec835ad6bb9cecfa3d1d7e22563cee4cf7aa9c924b606c47d5",
+  "t": [
+   "b_toledo",
+   "c_napoli",
+   "c_toledo"
+  ]
+ },
+ "events/dlc/fp2/fp2_yearly_events.txt": {
+  "c": [
+   "73679"
+  ],
+  "out": "e1491af0ec96db4d607e621cb2f9ffc6147640b6fec88218e4bfd2419c090b1e",
+  "sha": "1ffa890e5ffdbd5b623952514a98cfde650829e9f64ef93e7092e44b84e91f7d",
+  "t": [
+   "b_jerez",
+   "b_toledo",
+   "c_almader",
+   "c_amaya",
+   "c_astorga",
+   "c_burgos",
+   "c_caceres",
+   "c_cadiz",
+   "c_leon",
+   "c_malagon",
+   "c_medellin",
+   "c_merida",
+   "c_najera",
+   "c_navarra",
+   "c_plasencia",
+   "c_santiago",
+   "c_toledo",
+   "c_valencia",
+   "c_viscaya"
+  ]
+ },
+ "events/dlc/fp2/neutral_struggle_events.txt": {
+  "out": "dcb2ca08e0b3cc4655a12f81a3de43a4a00df5de29730cc0385e0bdc3f8147ec",
+  "sha": "d18f67d1cc2ea793ad10ed0a2e990c63669c8100a64d13aa99174f49fadec043",
+  "t": [
+   "c_jingzhao"
+  ]
+ },
+ "events/dlc/fp3/fp3_clan_events_hugo.txt": {
+  "out": "6af7ed57b0f47f52c742d62ecc348a0f7249263642d7bb895f92c68f135639fa",
+  "sha": "e2832630774b8f241383d583b99ec0327565ae9b48f55a496dd90de464f62d17"
+ },
+ "events/dlc/fp3/fp3_heritage_events.txt": {
+  "c": [
+   "180638",
+   "33912"
+  ],
+  "out": "f3a7ed8a5a1daf4244065a079b00758be4a197666bbf829ab6de0ac0be8348a1",
+  "sha": "eb109513aa67187d8aac0fac7ed0d23df43498a8b3c4632ad4ede36b27cf3f31",
+  "t": [
+   "c_ardabil",
+   "c_baghdad",
+   "c_rayy"
+  ]
+ },
+ "events/dlc/fp3/fp3_religious_decision_events.txt": {
+  "c": [
+   "163029",
+   "33911"
+  ],
+  "out": "f39da74206409d5fb800b56f095616562fb65173d344aa83c55418314c515b67",
+  "sha": "130c8f4414598207756806df23dead8e0ea205f7c2b73d166a15fd11f68c8b38"
+ },
+ "events/dlc/fp3/fp3_story_cycle_zanj_rebellion_events.txt": {
+  "out": "391be47b7fb1e99e16843af7890da4d4beea768136e116da5b3864d2769629d8",
+  "sha": "c2efc91ee925091803442f951fee5f8a3eb3d39fd76cc94d245e595e50a89fd1",
+  "t": [
+   "c_baghdad",
+   "c_basra"
+  ]
+ },
+ "events/dlc/fp3/fp3_struggle_events.txt": {
+  "c": [
+   "33911",
+   "34005",
+   "34010",
+   "34012",
+   "34013",
+   "34014"
+  ],
+  "out": "54b7e8c3b8f29c288c1053e5db6eaa4de542613f469b31b2c0b7736062b0f430",
+  "sha": "31989c33ecaea73d2f2ed536813b8815b0cd90cb2a824e6dc9d85bc47a531c52"
+ },
+ "events/dlc/gdp/gdp_merchant_events.txt": {
+  "c": [
+   "bookmark_wuhsha_al_dallala"
+  ],
+  "out": "40d738fc61af0cd827b634ac61bf6108be4e6afdc80d004413dd0fbb8ceeccce",
+  "sha": "bfa49f48fc0886348bc9364d47d52a4a6e6bef10d9d869ec3e0ebff726903239"
+ },
+ "events/dlc/gdp/gdp_merchant_trade_opportunity_events.txt": {
+  "out": "c4374ab21175e9f1dcb55d930a93f78aac8a07085621df457848c08846c4018e",
+  "sha": "949e2397c4ee45a93a258107b40a2eafe75ad4f48eda77d72bded61c084d06d2"
+ },
+ "events/dlc/gdp/gdp_republic_events.txt": {
+  "out": "d455a46bfb67c682360f568c2fe06c59873d71e30a08d871a0ac1a8101af581c",
+  "sha": "a514c9557fc989be7f95487e1ea0b3feafe1980b706e66be39c68b84c995c153",
+  "t": [
+   "c_roma_urbs"
+  ]
+ },
+ "events/dlc/mpo/mpo_jamukha_flavor_events.txt": {
+  "c": [
+   "125501",
+   "303211"
+  ],
+  "out": "2db5ad740afb26a5734d9d605783a4c946d97db4bf9649b7d0ec667c8c8415f4",
+  "sha": "d9b80680d4844524eae5ce371cd862fa5663401146a3bb13d14ebb6db36e180f"
+ },
+ "events/dlc/mpo/mpo_story_cycle_temujin_flavor_events.txt": {
+  "c": [
+   "172004",
+   "303116",
+   "mpo_mongol_1"
+  ],
+  "out": "9ead88291304d7cf9922f9c9e227b473bdb9a324025d4ae7130b980f256c79d5",
+  "sha": "51a79418a5b5b6aaa1fc0a728bc8f62281b6879f16e53db5d391f25175e95f50"
+ },
+ "events/dlc/pam/heresy/pam_heresy_historical_events.txt": {
+  "out": "d4c3a2343c5030105b1af4b735016846813fc42fd17855d0a8b1c34ca0b59ae9",
+  "sha": "4cb767b2a6baac0ce9afa4024b00fb627be1904177b2bb04d6678a75666a13d0",
+  "t": [
+   "b_albi",
+   "b_constantinople",
+   "b_cosenza",
+   "b_lyon",
+   "b_ohrid",
+   "b_praha",
+   "b_tephrice",
+   "b_urgell",
+   "b_yarlestre"
+  ]
+ },
+ "events/dlc/pam/pam_christian_situation_events.txt": {
+  "c": [
+   "145292",
+   "saint_0002"
+  ],
+  "out": "4d51ac7b2e22e61fa9c61605e4e866d2093cdfeae5c3e6db865d34ffd9c38d58",
+  "sha": "f61c72b13dc1043144a44f993008d7927e55099a5625e4f7151e71a792d32054"
+ },
+ "events/dlc/pam/pam_great_projects_events.txt": {
+  "c": [
+   "saint_0001"
+  ],
+  "out": "58717f88979c0612cb862b5e1d3f043a9d174a23678efddfe3ae13b293b1548b",
+  "sha": "dd1c2a7516c3bdf889fd79503f3dde3374556ac68d508713540ee67623e01a7f"
+ },
+ "events/dlc/pam/pam_holy_myron_events.txt": {
+  "out": "fa3f3648b4b93686ada98d0dc45867cd890d5c259d4c21d8d393c6aad6f7bfb9",
+  "sha": "01f35e9c831f3108fab7edd7f34a0d9447cded9d5146038f0cfa6f2c9ba30326",
+  "t": [
+   "c_dhofar",
+   "c_jerusalem"
+  ]
+ },
+ "events/dlc/tgp/tgp_japan_decision_events.txt": {
+  "out": "be210f2bc16d0223ff7b3eaa0cc553bb492ee18a8c1f2101432f3ef18d2f227d",
+  "sha": "94dcd25dd8c96feb57fdfbee0c3905b86be77fd10c138ba30cb481b62ecfbc98",
+  "t": [
+   "c_yamashiro"
+  ]
+ },
+ "events/dlc/tgp/tgp_silk_road_events.txt": {
+  "out": "26e34ba7d2ee3f3267302f3ea0f3520b62f360beb1e35a151e5f564c739abbe4",
+  "sha": "92566df0021b64e08b4989946e7a9883c9f917e50e83c61b6cb7d1e30772eb13",
+  "t": [
+   "c_gurganj",
+   "c_jingzhao",
+   "c_lahur",
+   "c_lhasa",
+   "c_shazhou",
+   "c_tabriz"
+  ]
+ },
+ "events/easteregg_events.txt": {
+  "c": [
+   "easteregg_charna_frostwhisper",
+   "easteregg_jakub_potapczyk"
+  ],
+  "out": "2cba99eb11dab6eca84250f9eb82645b5731893b8115916ce8300df05ffbed14",
+  "sha": "6ee8b144a4710f3ff0c55864a4c110789d2243ff872464b183d4f748a1cff73b"
+ },
+ "events/game_rule_events.txt": {
+  "c": [
+   "101515",
+   "112",
+   "113",
+   "159137",
+   "161260",
+   "161281",
+   "70382"
+  ],
+  "out": "fe49a0c6a53075fe7dae0ede9501a514cd84a819c590cb85cd89a673c9b55022",
+  "sha": "33f20c2784b6eed14ef44f0658d010ff8a22ace07fa3b8865f9828dcf1a51a73",
+  "t": [
+   "c_middlesex"
+  ]
+ },
+ "events/historical_character_events.txt": {
+  "out": "26c48700c54c8096527f44c2347078fc08e17d22cc4491d49f8f102e9f6cce8b",
+  "sha": "7c173546d19ed20532c6a6b6133d7589b3549daaf79456592ea3927af97aff82"
+ },
+ "events/lifestyles/statecraft_lifestyle/diplomacy_family_events.txt": {
+  "out": "f14d0f8ab22dd291585c7a3486c953e81cd056a17ed4f7fd9dd775f3baab0fbe",
+  "sha": "9ed05ad01d8c49c915fa01dff821df98c13be47133e441963688c4bef7739982"
+ },
+ "events/religion_events/great_holy_war_events.txt": {
+  "out": "b07090303e5375317e1ac50ef123ef415c73f4aa89df8a7d1dba184008d6aa21",
+  "sha": "88031ac7e92b05603bace6b6aa11e03689b288228e3f0376cf27a0ffa0ee627f",
+  "t": [
+   "c_algier",
+   "c_attica",
+   "c_baghdad",
+   "c_byzantion",
+   "c_cairo",
+   "c_cologne",
+   "c_damascus",
+   "c_halberstadt",
+   "c_ile_de_france",
+   "c_jerusalem",
+   "c_korinthos",
+   "c_marrakesh",
+   "c_mecca",
+   "c_paphlagonia",
+   "c_roma",
+   "c_toulouse",
+   "c_tunis",
+   "c_venaissin"
+  ]
+ },
+ "events/religion_events/local_shrine_events.txt": {
+  "out": "1bb8032ae09dd948d6f931d54ed23ff91cd9952dc002516c365e9729c6a0feb5",
+  "sha": "4521f8e74f919cb430052800da36e4997894f25eb8fd981c27a4d4bc0e59a00e",
+  "t": [
+   "b_qianfeng"
+  ]
+ },
+ "events/scheme_events/agent_events.txt": {
+  "out": "d8fa313fce14ace658fd93284b397d415a4635f2c7f8acdb29914825f2f3df50",
+  "sha": "c6b59576af9e648aefc592d14b3d17f8dbd0a2b175a3663bcbf8b935abef7666"
+ },
+ "events/scheme_events/befriend_scheme/befriend_ongoing_events.txt": {
+  "out": "028a5ea701738ec7d031cbd858f28e7ab2ced931cf443b4198795e43d05c6b98",
+  "sha": "335c0c715422bf5b02ca1516c3c565f4ff7dd0007d32d3bb646bc76671b06fd0"
+ },
+ "events/scheme_events/fabricate_hook_scheme/fabricate_hook_ongoing_events.txt": {
+  "out": "96449bc7b111a6da1f9b0c12e3793aee8b3e42e7a970dba7913dbf57f3ae4965",
+  "sha": "3cf862b7eb827b9f75ac0b711629feda022b28de637e80c00313d0096b217868"
+ },
+ "events/scheme_events/hostile_scheme_discovery_events.txt": {
+  "out": "30f8ca993d7345a06663944c344c2ebd45804788cda1c62b9e9c5ed209f38350",
+  "sha": "740cb451f94c8067229ef00bedb41d764313d07e96ba52117371016f61d89f73"
+ },
+ "events/scheme_events/intrigue_scheme_ongoing_events.txt": {
+  "out": "9f71f9617e8c652a880de93fbf7a9288f8c56b7c81c79927bf16de6432ec218d",
+  "sha": "6e34f537babbef5e75dfbb9ec84d53c17195d3bf47204462be2bca2852b75cd1"
+ },
+ "events/scheme_events/laamp_base_contract_scheme_events.txt": {
+  "out": "1cfd936f91f800bcb2e06b506e7aaf33cf4c46ae6730f06141cb3f7265f61f58",
+  "sha": "439dcda93c19e4b97597c3d39835368f0bd109c1930b35804098ed26b2d5e9f8",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/scheme_events/laamp_base_learning_contract_events.txt": {
+  "out": "30d819826f69fd4b41a456003d1f96da9bba301d6c681870afc4b99f89204a1f",
+  "sha": "f215ff5e87767cb34072970a4896c871d095efdf348926de2faa89e9773f19cb"
+ },
+ "events/scheme_events/learn_language_scheme/learn_language_outcome_events.txt": {
+  "out": "5eb8f8dbed45231a930fe08c88f977fa395ff4b131c7fdd90fbf2a1fe8bc7312",
+  "sha": "11353f2fb5982fcffa6a9175afd5868586c37c3ceb8951adce5dcde4ec16a353"
+ },
+ "events/scheme_events/scheme_critical_moments_events.txt": {
+  "out": "be3c12f8869471d5363cdd49951af39f0ceb76bf1b4765468e8435fb436e25da",
+  "sha": "01aa36bea92cc286f9c0a9864f8b9152fcee91ba28e02b0402776bd162133808",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/story_cycles/ep3_story_cycle_el_cid.txt": {
+  "c": [
+   "106050",
+   "108500"
+  ],
+  "out": "d65d4432f466822d58dd09094de37ba27066a4a341ff5d21a4e9d3580466b611",
+  "sha": "7b346ec4c8b8034c0ce5663123d04b1cf8f9ccfcdcbd55f39d04eb48e36c7604"
+ },
+ "events/story_cycles/ep3_story_cycle_hasan.txt": {
+  "c": [
+   "3098",
+   "41706"
+  ],
+  "out": "a1d44b173c943f9206bd80ceed71857a1f78f3ed4cac8cb1caaa384b2404e039",
+  "sha": "bf8ec6cfa3fbb2f06e26980c8dbc16f0e0fae007bc8d35ba1372cd47d3bcee5e",
+  "t": [
+   "b_alamut",
+   "c_qazwin"
+  ]
+ },
+ "events/story_cycles/pam_story_cycle_slavic_rite_events.txt": {
+  "c": [
+   "slavic_rite_cyril_1",
+   "slavic_rite_methodius_1"
+  ],
+  "out": "3f496822c3c350454fd867f75d8cdc3501f804c1db8e15baa2af36c44f3748e2",
+  "sha": "583da30e9ac919a22237279914774b6ae18ae5e5e4cb0d148821885f512e2f5c",
+  "t": [
+   "c_brno"
+  ]
+ },
+ "events/story_cycles/story_cycle_almohad_events.txt": {
+  "out": "25aad6a22dafe268862f9152ec099f7d636aaccf93a1ff5896016568daa993ae",
+  "sha": "45b9548246a16c67aca91e3a570e547873d47b89ed06f743bfb9813dbd8c6375",
+  "t": [
+   "c_marrakesh"
+  ]
+ },
+ "events/story_cycles/story_cycle_conqueror_events.txt": {
+  "c": [
+   "125501"
+  ],
+  "out": "9650510e77236b1ab28788591947f283de97f41f87d5f2702cf0ebed47d510b4",
+  "sha": "4b48ef377d7ad8f6670a6abd0d4d05f200d622de1d3ab1ccda0631f09d38ae3d"
+ },
+ "events/story_cycles/story_cycle_pet_animal_events.txt": {
+  "out": "9365d48dfa5c125693fc1751ae6df847a09d5ef3dcc483ee1ab48bd50d712c29",
+  "sha": "8ca84d982324405cd929339cc375aa9a07c10d1ad3f21804e0d36fb0dcbd7350",
+  "t": [
+   "b_constantinople"
+  ]
+ },
+ "events/test_events/debug.txt": {
+  "c": [
+   "33922"
+  ],
+  "out": "962aa42ca9bf34fd5ae2fb8814be78d430aa8ff41dbd7d88a43b084629900e76",
+  "sha": "4af6007ec27c852baf49387f46941123ac4f335f8f2775c2100392cd019230e6",
+  "t": [
+   "c_kandy"
+  ]
+ },
+ "events/tutorial_events.txt": {
+  "out": "abf653cacada659934648526958869d6ad6d4806421b69dffd92f1d6db314d8d",
+  "sha": "5e72b6038e3f2b010d1aecb3288c14d4480ba4796b00c8c069946601f43319cd",
+  "t": [
+   "c_ennis"
+  ]
+ },
+ "events/uprising_events/emelie_events.txt": {
+  "c": [
+   "eskil"
+  ],
+  "out": "0c3424aea71acec67c3a1edc5453917c66bb0ab9cb3d206b50ab0bfd65bef10a",
+  "sha": "04ea151a71759fd561ec73d0e5d7eaa2af569ba53f17508ebdbe4b503cc9bb28"
+ },
+ "events/varangian_events.txt": {
+  "out": "f7e71b37a9eebd9d0b2217d0d12a4bc99968073cfd6e4b09ad6722add6bde1d8",
+  "sha": "ae2cd7649cc955cbcde3707adc9f6ab8d053b118855366ff351c0cccb268da49",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "events/war_events/war_events.txt": {
+  "c": [
+   "102531",
+   "172",
+   "90028"
+  ],
+  "out": "afdc731bdcb48287d4c40c9f23534773a58c5a493edea48cdfecc61a372e6c35",
+  "sha": "5cf0517dae121b11462e4fb18ef8e0319499c12a6c88c42afb7547438e641e23"
+ },
+ "events/yearly_events/yearly_events_4.txt": {
+  "out": "758da5337f4db821dd65fccd105516fee308829df787052bf8577b8e4fd16b72",
+  "sha": "e4e77d52accfb2fc2b55b2519cb767370fb827dab363589973ccdb21178432d4",
+  "t": [
+   "c_baghdad"
+  ]
+ },
+ "events/yearly_events/yearly_events_republic.txt": {
+  "out": "e775a2cab46db8e4060377bc1cd33cd07005babd362bcadb6b574b39de3b050f",
+  "sha": "5c323a647faa37d70c431c7417e7b1a0fef03042d024a1dea3e03b277d4b323f",
+  "t": [
+   "c_venezia"
+  ]
+ },
+ "gfx/court_scene/character_roles/00_default_roles.txt": {
+  "out": "eabc6a4085c94c86f08389f6be3bdcbf4734d9491d692d1719c97804d187ce09",
+  "sha": "7c79cf44164d07b2f55ebf71889373bb4c706d067b68ced2c17e6783c7af7a9b",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "gfx/court_scene/scene_cultures/00_default_cultures.txt": {
+  "out": "d56e6522f56aa81fd324d5e5505049e64d6220b29d46b33c259c2b3c4f08a570",
+  "sha": "a712c20ca0708a5e5e997d65a38f9ad1a620e235710d5956254b161bf250456f",
+  "t": [
+   "c_byzantion"
+  ]
+ },
+ "gfx/interface/illustrations/scripted_illustrations/ingame.txt": {
+  "out": "d2965c576b49390423d9a5befac060ecf923efffb4623c2f31e0ebdfb1d451c4",
+  "sha": "dd549c14301064cf81c6652e9069e45e75232442385299b411c2282edef6cb52",
+  "t": [
+   "c_byzantion",
+   "c_jerusalem",
+   "c_mecca"
+  ]
+ },
+ "gfx/portraits/portrait_animations/animations.txt": {
+  "c": [
+   "1128",
+   "33922",
+   "3924",
+   "41702",
+   "7757",
+   "83355",
+   "bookmark_wuhsha_al_dallala",
+   "easteregg_henry_kobyla",
+   "easteregg_henry_kobyla_late",
+   "easteregg_henry_of_skalitz"
+  ],
+  "out": "e906d1c1574546db8c9fb90c9bd5dfa925a07881cb3561db28b830ff69689f9b",
+  "sha": "a78fbb71f168b618c3f19434ed42a561ef62901bbff412dafb99b15e078036ca"
+ },
+ "gfx/portraits/portrait_modifiers/00_custom_beards.txt": {
+  "c": [
+   "easteregg_joe_parkin"
+  ],
+  "out": "9ffa39be94f2517ef85a7fbd6f7b6cf8259899cf8773600fffa5c91e16a5a81c",
+  "sha": "2c9b8905e4ca8ad17b0aeabc6374dd4d364e118ef255e04c8963ca0e54ec95f4"
+ },
+ "gfx/portraits/portrait_modifiers/00_custom_hair.txt": {
+  "c": [
+   "easteregg_alessandro_bragalini",
+   "easteregg_joe_parkin"
+  ],
+  "out": "48841942cbfdbc11657ef29d0680a427a513ab165cd5031be89a19ad21746e5d",
+  "sha": "9229a6cc7648cbb4bc1a30af312a142fd10a04fb822494c133d76f0ff4ee2e76"
+ },
+ "gfx/portraits/portrait_modifiers/01_beards_base.txt": {
+  "c": [
+   "33922",
+   "easteregg_daan_broekhof"
+  ],
+  "out": "99f8731ff0dbf67b5d7678105a3774f038debb0ea84735cad194bb71b7d9f537",
+  "sha": "3c018772f5bc16cf7bc279164d82e5fed1a7d4135b651f02eac525ba6a3c13f4"
+ },
+ "gfx/portraits/portrait_modifiers/03_headgear_religious.txt": {
+  "c": [
+   "von_bingen_1"
+  ],
+  "out": "005342256af8c6413d0583c857d1fee1a400783df43834bbd7aa1a4f75290f32",
+  "sha": "e2a44a39e5c21df01eb5e7bbfe84aa8871e685319cc0c22a93207531f542c9a3"
+ },
+ "gfx/portraits/portrait_modifiers/05_headgear_situational.txt": {
+  "c": [
+   "41702"
+  ],
+  "out": "ec7a5202e1899d0da7f47102235d6ad5cebcf3d101a768c377f02b003a0465cb",
+  "sha": "97fba58a51a11090589995e5d3ef28c14c31f350d8622be6a53e36d26d33752a"
+ },
+ "gfx/portraits/portrait_modifiers/06_clothes_special.txt": {
+  "c": [
+   "223523"
+  ],
+  "out": "af47e44707963804f18854049ef31f52248862ccc1e97ddc725576c311d0f109",
+  "sha": "9c788c9cf25427b796767af1a9c1c7441908425ce2461eb8ed1096323dcfa769"
+ },
+ "gfx/portraits/portrait_modifiers/99_special.txt": {
+  "c": [
+   "33922",
+   "animation_test_female_pregnant"
+  ],
+  "out": "d4f9799a8c84c7b264598357c3b78d9147b09686017a4c38b2626d6c232ea873",
+  "sha": "108552f1db6b16110b61a933eb3207b80143a50424fb500efbdc0ddaeb597dd9"
+ }
+}
