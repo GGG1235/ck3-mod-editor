@@ -1,4 +1,5 @@
 import { deflateSync } from 'zlib';
+import { decodeImage } from 'dds-ktx-parser';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -35,6 +36,8 @@ const DXGI_FORMAT_B8G8R8A8_UNORM = 87;
 const DXGI_FORMAT_B8G8R8X8_UNORM = 88;
 const DXGI_FORMAT_B8G8R8A8_UNORM_SRGB = 91;
 const DXGI_FORMAT_B8G8R8X8_UNORM_SRGB = 93;
+const DXGI_FORMAT_BC7_UNORM = 98;
+const DXGI_FORMAT_BC7_UNORM_SRGB = 99;
 
 // ---------------------------------------------------------------------------
 // Color & Bitmask Helpers
@@ -465,6 +468,18 @@ export function decodeDds(buffer: Buffer): DecodedDdsImage {
       case DXGI_FORMAT_BC3_UNORM:
       case DXGI_FORMAT_BC3_UNORM_SRGB:
         return { width, height, rgba: decodeDxt5(buffer, dataOffset, width, height), format: 'DXT5' };
+      case DXGI_FORMAT_BC7_UNORM:
+      case DXGI_FORMAT_BC7_UNORM_SRGB: {
+        // Decode only mip 0, like the other compressed formats. Each 4x4 block takes 16 bytes.
+        const rowPitch = Math.ceil(width / 4) * 16;
+        const length = rowPitch * Math.ceil(height / 4);
+        if (buffer.length < dataOffset + length) throw new Error('Unexpected end of BC7 data');
+        const rgba = decodeImage(buffer, 'BC7', {
+          offset: dataOffset, length, rowPitch, shape: { width, height },
+          level: 0, face: 0, arrayIndex: 0, depth: 1,
+        });
+        return { width, height, rgba, format: 'BC7' };
+      }
       case DXGI_FORMAT_B8G8R8A8_UNORM:
       case DXGI_FORMAT_B8G8R8A8_UNORM_SRGB:
         return {

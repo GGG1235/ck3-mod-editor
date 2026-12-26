@@ -35,6 +35,18 @@ function quote(s: string): string {
   return `"${s.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+/** DNA coordinates are stored as bytes, including 1, never normalized floats. */
+export function toByteSlider(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.min(255, Math.round(value))) : 0;
+}
+
+function appendRaw(lines: string[], raw: string | undefined, indent: string): void {
+  if (!raw?.trim()) return;
+  for (const line of raw.replace(/\r\n/g, '\n').split('\n')) {
+    lines.push(line.trim() === '' ? '' : indent + line);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // .asset Parser & Serializer (pdxmesh & entity)
 // ---------------------------------------------------------------------------
@@ -72,7 +84,8 @@ export function parseAssetFile(
               else if (af.key === 'type') type = af.value.value;
             }
           }
-          if (id || type) {
+          // Animation blocks with additional settings must survive intact.
+          if (id && type && f.value.statements.length === 2) {
             animations.push({ id, type });
             continue;
           }
@@ -88,7 +101,7 @@ export function parseAssetFile(
 
     if (stmt.kind === 'assignment' && stmt.value.kind === 'block' && stmt.key === 'entity') {
       const entry: AssetEntityEntry = { name: '' };
-      const locators: Record<string, string> = {};
+      const locators: NonNullable<AssetEntityEntry['locators']> = [];
       const entExtras: string[] = [];
 
       for (const f of stmt.value.statements) {
@@ -100,21 +113,24 @@ export function parseAssetFile(
             if (Number.isFinite(n)) { entry.scale = n; continue; }
           }
         } else if (f.kind === 'assignment' && f.value.kind === 'block' && f.key === 'locator') {
-          let locName = '';
+          let locName: string | undefined;
+          const fields: string[] = [];
           for (const lf of f.value.statements) {
-            if (lf.kind === 'assignment' && lf.key === 'name' && lf.value.kind === 'scalar') {
+            if (locName === undefined && lf.kind === 'assignment' && lf.key === 'name' && lf.value.kind === 'scalar') {
               locName = lf.value.value;
+            } else {
+              fields.push(dedentSlice(ast.source, lf.startOffset, lf.endOffset));
             }
           }
-          if (locName) {
-            locators[locName] = dedentSlice(ast.source, f.startOffset, f.endOffset);
+          if (locName !== undefined) {
+            locators.push({ name: locName, extraRaw: fields.join('\n') });
             continue;
           }
         }
         entExtras.push(dedentSlice(ast.source, f.startOffset, f.endOffset));
       }
 
-      if (Object.keys(locators).length > 0) entry.locators = locators;
+      if (locators.length > 0) entry.locators = locators;
       if (entExtras.length > 0) entry.extraRaw = entExtras.join('\n');
       entities.push(entry);
       continue;
@@ -146,11 +162,7 @@ export function serializeAssetFile(data: AssetFileData): string {
     for (const anim of m.animations ?? []) {
       lines.push(`\tanimation = { id = ${quote(anim.id)} type = ${quote(anim.type)} }`);
     }
-    if (m.extraRaw?.trim()) {
-      for (const line of m.extraRaw.replace(/\r\n/g, '\n').split('\n')) {
-        lines.push(line.trim() === '' ? '' : `\t${line}`);
-      }
-    }
+    appendRaw(lines, m.extraRaw, '\t');
     lines.push('}');
   }
 
@@ -160,23 +172,12 @@ export function serializeAssetFile(data: AssetFileData): string {
     lines.push(`\tname = ${quote(e.name)}`);
     if (e.pdxmesh) lines.push(`\tpdxmesh = ${quote(e.pdxmesh)}`);
     if (e.scale !== undefined) lines.push(`\tscale = ${e.scale}`);
-    if (e.locators) {
-      for (const [locName, locRaw] of Object.entries(e.locators)) {
-        const trimmed = locRaw.trim();
-        if (trimmed.startsWith('locator')) {
-          for (const line of trimmed.replace(/\r\n/g, '\n').split('\n')) {
-            lines.push(line.trim() === '' ? '' : `\t${line}`);
-          }
-        } else {
-          lines.push(`\tlocator = { name = ${quote(locName)} }`);
-        }
-      }
+    for (const loc of e.locators ?? []) {
+      lines.push('\tlocator = {', `\t\tname = ${quote(loc.name)}`);
+      appendRaw(lines, loc.extraRaw, '\t\t');
+      lines.push('\t}');
     }
-    if (e.extraRaw?.trim()) {
-      for (const line of e.extraRaw.replace(/\r\n/g, '\n').split('\n')) {
-        lines.push(line.trim() === '' ? '' : `\t${line}`);
-      }
-    }
+    appendRaw(lines, e.extraRaw, '\t');
     lines.push('}');
   }
 
@@ -198,10 +199,14 @@ function parseGeneBlock(geneName: string, block: ClausewitzBlock): DnaGeneValue 
     .map((s) => (s.kind === 'item' && s.value.kind === 'scalar' ? s.value : null))
     .filter((v): v is NonNullable<typeof v> => v !== null);
 
-  if (items.length === 0) return null;
+  // Leave unknown shapes, references and non-byte values in the original block.
+  if (block.tag || items.length !== 4 || block.statements.length !== 4 ||
+      !/^\d+$/.test(items[1].value) || !/^\d+$/.test(items[3].value) ||
+      Number(items[1].value) > 255 || Number(items[3].value) > 255) return null;
 
   // Color gene: 4 unquoted numbers e.g. `hair_color = { 137 167 111 140 }`
-  if (items.length >= 4 && !items[0].quoted && /^\d+$/.test(items[0].value)) {
+  if (!items[0].quoted && /^\d+$/.test(items[0].value)) {
+    if (!/^\d+$/.test(items[2].value) || Number(items[0].value) > 255 || Number(items[2].value) > 255) return null;
     return {
       gene: geneName,
       template: String(Number(items[0].value)),
@@ -212,17 +217,14 @@ function parseGeneBlock(geneName: string, block: ClausewitzBlock): DnaGeneValue 
   }
 
   // Morph gene: `{ "template_a" 98 "template_b" 134 }`
-  const template = items[0].value;
-  const value = items[1] ? Number(items[1].value) || 0 : 0;
-  const secondaryTemplate = items[2]?.value;
-  const secondaryValue = items[3] ? Number(items[3].value) || 0 : undefined;
+  if (COLOR_GENES.has(geneName) || /^\d+$/.test(items[0].value)) return null;
 
   return {
     gene: geneName,
-    template,
-    value,
-    ...(secondaryTemplate !== undefined ? { secondaryTemplate } : {}),
-    ...(secondaryValue !== undefined ? { secondaryValue } : {}),
+    template: items[0].value,
+    value: Number(items[1].value),
+    secondaryTemplate: items[2].value,
+    secondaryValue: Number(items[3].value),
   };
 }
 
@@ -234,17 +236,22 @@ export function parseDnaFile(
   const { ast, errors } = parseClausewitz(content);
   const header: Record<string, string> = {};
   const entries: DnaEntry[] = [];
+  const fileExtras: string[] = [];
 
   for (const stmt of ast.statements) {
-    if (stmt.kind === 'assignment' && stmt.key.startsWith('@') && stmt.value.kind === 'scalar') {
-      header[stmt.key] = stmt.value.value;
+    if (stmt.kind === 'assignment' && stmt.key.startsWith('@') && stmt.value.kind === 'scalar' && !(stmt.key in header)) {
+      header[stmt.key] = ast.source.slice(stmt.value.startOffset, stmt.value.endOffset);
       continue;
     }
-    if (stmt.kind !== 'assignment' || stmt.value.kind !== 'block') continue;
+    if (stmt.kind !== 'assignment' || stmt.value.kind !== 'block' || stmt.key.startsWith('@')) {
+      fileExtras.push(dedentSlice(ast.source, stmt.startOffset, stmt.endOffset));
+      continue;
+    }
 
     const entry: DnaEntry = {
       id: stmt.key,
       genes: [],
+      hasGenesBlock: false,
     };
     const extraParts: string[] = [];
 
@@ -254,23 +261,33 @@ export function parseDnaFile(
         continue;
       }
 
-      if (field.key === 'portrait_info' && field.value.kind === 'block') {
+      if (!entry.hasGenesBlock && field.key === 'portrait_info' && field.value.kind === 'block') {
         const genesBlock = field.value.statements.find(
           (s) => s.kind === 'assignment' && s.key === 'genes' && s.value.kind === 'block'
         );
         if (genesBlock && genesBlock.kind === 'assignment' && genesBlock.value.kind === 'block') {
+          entry.hasGenesBlock = true;
+          entry.portraitExtraRaw = field.value.statements
+            .filter((s) => s !== genesBlock)
+            .map((s) => dedentSlice(ast.source, s.startOffset, s.endOffset)).join('\n');
+          const geneExtras: string[] = [];
           for (const g of genesBlock.value.statements) {
             if (g.kind === 'assignment' && g.value.kind === 'block') {
               const parsed = parseGeneBlock(g.key, g.value);
-              if (parsed) entry.genes.push(parsed);
+              if (parsed) {
+                entry.genes.push(parsed);
+                continue;
+              }
             }
+            geneExtras.push(dedentSlice(ast.source, g.startOffset, g.endOffset));
           }
+          entry.genesExtraRaw = geneExtras.join('\n');
           continue;
         }
       }
 
       if (field.value.kind === 'scalar') {
-        if (field.key === 'enabled') {
+        if (field.key === 'enabled' && ['yes', 'no'].includes(field.value.value)) {
           entry.enabled = field.value.value === 'yes';
           continue;
         }
@@ -294,6 +311,7 @@ export function parseDnaFile(
     source,
     entries,
     header,
+    extraRaw: fileExtras.join('\n'),
     rawContent: content,
     issues: errors,
   };
@@ -303,7 +321,8 @@ const COLOR_GENES = new Set(['hair_color', 'skin_color', 'eye_color']);
 
 export function serializeDnaFile(
   entries: DnaEntry[],
-  header?: Record<string, string>
+  header?: Record<string, string>,
+  extraRaw?: string
 ): string {
   const lines: string[] = [];
 
@@ -313,12 +332,17 @@ export function serializeDnaFile(
     if (vars.length > 0) lines.push('');
   }
 
+  appendRaw(lines, extraRaw, '');
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     if (i > 0) lines.push('');
     lines.push(`${e.id} = {`);
-    lines.push('\tportrait_info = {');
-    lines.push('\t\tgenes = {');
+    if (e.hasGenesBlock !== false || e.genes.length > 0) {
+      lines.push('\tportrait_info = {');
+      appendRaw(lines, e.portraitExtraRaw, '\t\t');
+      lines.push('\t\tgenes = {');
+      appendRaw(lines, e.genesExtraRaw, '\t\t\t');
+    }
     for (const g of e.genes ?? []) {
       const isColor = COLOR_GENES.has(g.gene) || /^\d+$/.test(g.template);
       if (isColor) {
@@ -335,15 +359,13 @@ export function serializeDnaFile(
         );
       }
     }
-    lines.push('\t\t}');
-    lines.push('\t}');
+    if (e.hasGenesBlock !== false || e.genes.length > 0) {
+      lines.push('\t\t}');
+      lines.push('\t}');
+    }
     if (e.enabled !== undefined) lines.push(`\tenabled = ${e.enabled ? 'yes' : 'no'}`);
     if (e.type) lines.push(`\ttype = ${e.type}`);
-    if (e.extraRaw?.trim()) {
-      for (const line of e.extraRaw.replace(/\r\n/g, '\n').split('\n')) {
-        lines.push(line.trim() === '' ? '' : `\t${line}`);
-      }
-    }
+    appendRaw(lines, e.extraRaw, '\t');
     lines.push('}');
   }
 

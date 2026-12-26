@@ -22,10 +22,11 @@ import type {
   SaveDnaInput,
   SaveEntitiesResult,
 } from '../shared/types';
-import { getDdsPreview } from './ck3Indexer';
+import { resolveMeshTextures } from './meshTextures';
 import {
   normalizeRelativePath,
   readUtf8File,
+  resolveModWritePath,
   resolveSafeChildPath,
   toPosixPath,
   walkFilesRecursive,
@@ -48,13 +49,15 @@ function getSourceRoot(source: 'mod' | 'vanilla', modPath?: string): string {
   return ck3.gamePath;
 }
 
+type ModelPath = Omit<ModelFileEntry, 'size'> & { absolutePath: string };
+
 function collectModelFilesFromRoot(
   rootDir: string,
   source: 'mod' | 'vanilla',
   kindFilter: 'mesh' | 'asset' | 'dna' | 'all'
-): ModelFileEntry[] {
+): ModelPath[] {
   if (!fs.existsSync(rootDir)) return [];
-  const results: ModelFileEntry[] = [];
+  const results: ModelPath[] = [];
 
   if (kindFilter === 'all' || kindFilter === 'mesh' || kindFilter === 'asset') {
     const modelsDir = path.join(rootDir, 'gfx', 'models');
@@ -66,19 +69,13 @@ function collectModelFilesFromRoot(
         return ext === '.mesh' || ext === '.asset';
       });
       for (const f of files) {
-        let stat: fs.Stats;
-        try {
-          stat = fs.statSync(f);
-        } catch {
-          continue;
-        }
         const ext = path.extname(f).toLowerCase();
         results.push({
           relativePath: toPosixPath(path.relative(rootDir, f)),
           name: path.basename(f),
           source,
           kind: ext === '.mesh' ? 'mesh' : 'asset',
-          size: stat.size,
+          absolutePath: f,
         });
       }
     }
@@ -91,18 +88,12 @@ function collectModelFilesFromRoot(
         e.name.toLowerCase().endsWith('.txt')
       );
       for (const f of files) {
-        let stat: fs.Stats;
-        try {
-          stat = fs.statSync(f);
-        } catch {
-          continue;
-        }
         results.push({
           relativePath: toPosixPath(path.relative(rootDir, f)),
           name: path.basename(f),
           source,
           kind: 'dna',
-          size: stat.size,
+          absolutePath: f,
         });
       }
     }
@@ -117,7 +108,7 @@ export function listModelFiles(input: ListModelFilesInput = {}): ModelFileEntry[
   const limit = Math.max(1, Math.min(input.limit ?? 500, 2000));
   const offset = Math.max(0, input.offset ?? 0);
 
-  let pool: ModelFileEntry[] = [];
+  let pool: ModelPath[] = [];
 
   if ((sourceFilter === 'all' || sourceFilter === 'mod') && input.modPath) {
     pool.push(...collectModelFilesFromRoot(path.resolve(input.modPath), 'mod', kindFilter));
@@ -144,71 +135,11 @@ export function listModelFiles(input: ListModelFilesInput = {}): ModelFileEntry[
     return a.relativePath.localeCompare(b.relativePath, 'en');
   });
 
-  return pool.slice(offset, offset + limit);
-}
-
-let cachedVanillaModelTextures: Map<string, string> | null = null;
-let cachedVanillaModelTexturesGamePath = '';
-
-function getVanillaModelTextureMap(gamePath: string): Map<string, string> {
-  if (cachedVanillaModelTextures && cachedVanillaModelTexturesGamePath === gamePath) {
-    return cachedVanillaModelTextures;
-  }
-  const map = new Map<string, string>();
-  const modelsDir = path.join(gamePath, 'gfx', 'models');
-  if (fs.existsSync(modelsDir)) {
-    const files = walkFilesRecursive(modelsDir, (_p, e) => e.name.toLowerCase().endsWith('.dds'));
-    for (const f of files) {
-      const lowerName = path.basename(f).toLowerCase();
-      if (!map.has(lowerName)) {
-        map.set(lowerName, toPosixPath(path.relative(gamePath, f)));
-      }
-    }
-  }
-  cachedVanillaModelTextures = map;
-  cachedVanillaModelTexturesGamePath = gamePath;
-  return map;
-}
-
-function resolveMeshDiffuseTexture(
-  mesh: PdxMeshData,
-  meshRelPath: string,
-  source: 'mod' | 'vanilla',
-  modPath?: string
-): { diffusePath?: string; diffuseDataUrl?: string } {
-  const diffName = mesh.subMeshes.find((s) => s.diffuseTexture)?.diffuseTexture;
-  if (!diffName) return {};
-
-  const meshDir = path.posix.dirname(toPosixPath(meshRelPath));
-  const baseName = path.posix.basename(diffName);
-  const candidateSet = new Set<string>([
-    diffName,
-    path.posix.join(meshDir, baseName),
-    path.posix.join(meshDir, diffName),
-    path.posix.join('gfx/models', diffName),
-    path.posix.join('gfx/models', baseName),
-  ]);
-
-  const settings = loadSettings();
-  const ck3 = validateCk3Install(settings.ck3InstallPath);
-  if (ck3.valid) {
-    const found = getVanillaModelTextureMap(ck3.gamePath).get(baseName.toLowerCase());
-    if (found) candidateSet.add(found);
-  }
-
-  for (const candidate of candidateSet) {
-    const preview = getDdsPreview({
-      filePath: candidate,
-      modPath: source === 'mod' ? modPath : undefined,
-    });
-    if (preview.success && preview.dataUrl) {
-      return {
-        diffusePath: toPosixPath(candidate),
-        diffuseDataUrl: preview.dataUrl,
-      };
-    }
-  }
-  return { diffusePath: toPosixPath(diffName) };
+  // Avoid stat calls for thousands of files the current page won't use.
+  return pool.slice(offset, offset + limit).flatMap(({ absolutePath, ...entry }) => {
+    const stat = fs.statSync(absolutePath, { throwIfNoEntry: false });
+    return stat ? [{ ...entry, size: stat.size }] : [];
+  });
 }
 
 export function parsePdxMesh(
@@ -225,9 +156,13 @@ export function parsePdxMesh(
   const buffer = fs.readFileSync(absPath);
   const parsed = parsePdxMeshBuffer(buffer, relNorm, source);
 
-  const tex = resolveMeshDiffuseTexture(parsed, relNorm, source, modPath);
-  if (tex.diffusePath) parsed.diffusePath = tex.diffusePath;
-  if (tex.diffuseDataUrl) parsed.diffuseDataUrl = tex.diffuseDataUrl;
+  try {
+    const gameRoot = source === 'vanilla' ? rootDir : path.join(loadSettings().ck3InstallPath, 'game');
+    resolveMeshTextures(parsed, source === 'mod' ? rootDir : undefined, gameRoot);
+  } catch (err) {
+    // Keep geometry and OBJ export available even if adjacent resources are unreadable.
+    (parsed.warnings ??= []).push(`读取模型材质失败: ${(err as Error).message}`);
+  }
 
   return parsed;
 }
@@ -289,23 +224,18 @@ export function readAssetFile(
 }
 
 export function saveAssetFile(input: SaveAssetInput): SaveEntitiesResult {
-  const settings = loadSettings();
-  const absPath = resolveSafeChildPath(input.modPath, input.relativePath);
+  const absPath = resolveModWritePath(input.modPath, input.relativePath);
   const relNorm = normalizeRelativePath(path.relative(input.modPath, absPath));
+  if (!/^gfx\/models\/.+\.asset$/i.test(relNorm) || relNorm !== input.data.relativePath) {
+    throw new Error('保存路径与打开的 .asset 文件不匹配。');
+  }
+  if (input.data.meshes.some((mesh) => !mesh.name.trim() || !mesh.file.trim()) ||
+      input.data.entities.some((entity) => !entity.name.trim() || entity.locators?.some((loc) => !loc.name.trim()))) {
+    throw new Error('请填写模型名称和文件路径、实体名称及挂点名称。');
+  }
   const content = serializeAssetFile(input.data);
-  const shouldBackup = input.backup ?? settings.autoBackupOnSave;
-  const { backupPath } = writeUtf8File(absPath, content, { bom: true, backup: shouldBackup });
-  const issues = validateContent(content, 'clausewitz', relNorm, true);
-
-  return {
-    success: true,
-    relativePath: relNorm,
-    absolutePath: absPath,
-    entryCount: input.data.meshes.length + input.data.entities.length,
-    writtenContent: content,
-    issues,
-    backupPath,
-  };
+  return writeModelScript(input, absPath, relNorm, content, input.data.rawContent,
+    input.data.meshes.length + input.data.entities.length);
 }
 
 export function readDnaFile(
@@ -324,19 +254,59 @@ export function readDnaFile(
 }
 
 export function saveDnaFile(input: SaveDnaInput): SaveEntitiesResult {
-  const settings = loadSettings();
-  const absPath = resolveSafeChildPath(input.modPath, input.relativePath);
+  const absPath = resolveModWritePath(input.modPath, input.relativePath);
   const relNorm = normalizeRelativePath(path.relative(input.modPath, absPath));
-  const content = serializeDnaFile(input.entries, input.header);
-  const shouldBackup = input.backup ?? settings.autoBackupOnSave;
-  const { backupPath } = writeUtf8File(absPath, content, { bom: true, backup: shouldBackup });
+  if (!/^common\/dna_data\/.+\.txt$/i.test(relNorm)) throw new Error('DNA 文件路径无效。');
+  const ids = new Set<string>();
+  for (const entry of input.entries) {
+    if (!/^[^\s{}"=#!?<>]+$/.test(entry.id) || ids.has(entry.id)) {
+      throw new Error(`DNA ID 为空、重复或含非法字符：${entry.id}`);
+    }
+    ids.add(entry.id);
+    const genes = new Set<string>();
+    for (const gene of entry.genes) {
+      if (!/^[^\s{}"=#!?<>]+$/.test(gene.gene) || genes.has(gene.gene)) {
+        throw new Error(`${entry.id} 的基因名称为空、重复或含非法字符：${gene.gene}`);
+      }
+      genes.add(gene.gene);
+      const bytes = [gene.value, gene.secondaryValue ?? gene.value];
+      if (['hair_color', 'skin_color', 'eye_color'].includes(gene.gene) || /^\d+$/.test(gene.template)) {
+        bytes.push(Number(gene.template), Number(gene.secondaryTemplate ?? gene.template));
+      }
+      if (bytes.some((value) => !Number.isInteger(value) || value < 0 || value > 255)) {
+        throw new Error(`${entry.id} 的 ${gene.gene} 数值必须为 0 至 255 的整数。`);
+      }
+    }
+  }
+  const content = serializeDnaFile(input.entries, input.header, input.extraRaw);
+  return writeModelScript(input, absPath, relNorm, content, input.rawContent, input.entries.length);
+}
+
+function writeModelScript(
+  input: SaveAssetInput | SaveDnaInput, absPath: string, relNorm: string,
+  content: string, original: string | undefined, entryCount: number
+): SaveEntitiesResult {
+  // The parser recovers from malformed input. Never persist its partial result.
+  const sourceError = original && validateContent(original, 'clausewitz', relNorm, true)
+    .find((issue) => issue.severity === 'error');
+  if (sourceError) throw new Error(`原文件第 ${sourceError.line} 行存在语法错误，请先在源码中修复。`);
   const issues = validateContent(content, 'clausewitz', relNorm, true);
+  const firstError = issues.find((issue) => issue.severity === 'error');
+  if (firstError) throw new Error(`第 ${firstError.line} 行错误，未保存：${firstError.message}`);
+  if (!input.overwrite && fs.existsSync(absPath) && readUtf8File(absPath).content !== original) {
+    return {
+      success: false, relativePath: relNorm, absolutePath: absPath, entryCount: 0, writtenContent: '',
+      issues: [{ severity: 'error', code: 'MODEL_FILE_CHANGED', message: 'Mod 中已存在不同内容的文件。' }],
+    };
+  }
+  const backup = input.overwrite || (input.backup ?? loadSettings().autoBackupOnSave);
+  const { backupPath } = writeUtf8File(absPath, content, { bom: true, backup });
 
   return {
     success: true,
     relativePath: relNorm,
     absolutePath: absPath,
-    entryCount: input.entries.length,
+    entryCount,
     writtenContent: content,
     issues,
     backupPath,

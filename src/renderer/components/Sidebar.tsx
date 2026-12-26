@@ -14,6 +14,7 @@ import {
   BookOpenText,
   Map as MapIcon,
   Box,
+  Users,
   ShieldAlert,
 } from 'lucide-react';
 import type { ModSummary } from '@shared/types';
@@ -26,6 +27,7 @@ export type NavTabId =
   | 'modifiers'
   | 'localization'
   | 'code'
+  | 'appearance'
   | 'landed_titles'
   | 'bookmarks_history'
   | 'map_editor'
@@ -107,6 +109,12 @@ const BASIC_ITEMS: NavItem[] = [
 ];
 
 const TC_ITEMS: NavItem[] = [
+  {
+    id: 'appearance',
+    label: '族群与文化',
+    sublabel: '外观分布 / 基因权重',
+    icon: Users,
+  },
   {
     id: 'landed_titles',
     label: '头衔树',

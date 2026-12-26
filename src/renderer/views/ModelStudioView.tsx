@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Copy,
@@ -28,16 +28,26 @@ import type {
   DnaGeneValue,
   ModelFileEntry,
   PdxMeshData,
+  SaveEntitiesResult,
 } from '../../shared/types';
-import { MeshViewport3D, type MeshDisplayMode } from '../components/MeshViewport3D';
+import { serializeAssetFile, toByteSlider } from '../../core/models/assetAndDna';
+import type { MeshDisplayMode } from '../components/MeshViewport3D';
+import { readMeshSettings, textureKeys } from '../utils/meshSettings';
+
+const MeshViewport3D = React.lazy(async () => ({
+  default: (await import('../components/MeshViewport3D')).MeshViewport3D,
+}));
 
 export interface ModelStudioViewProps {
   modPath: string;
+  onDirtyChange?: (dirty: boolean) => void;
+  onRegisterSave?: (save: (() => Promise<void>) | null) => void;
   onNotify?: (type: 'success' | 'error' | 'info' | 'warning', message: string) => void;
 }
 
 type StudioTab = 'mesh' | 'asset' | 'dna';
 type SourceFilter = 'all' | 'mod' | 'vanilla';
+const pageSize = 150;
 
 // Helper: extract/replace default_state inside entity extraRaw
 function extractQuotedOrBareField(raw: string | undefined, key: string): string {
@@ -62,58 +72,62 @@ function upsertFieldInRaw(raw: string | undefined, key: string, value: string, q
   return base ? `${base}\n${formatted}` : formatted;
 }
 
-// Helper: extract meshsettings texture pairs from pdxmesh extraRaw
-function extractMeshTextures(raw: string | undefined): {
-  diffuse: string;
-  normal: string;
-  specular: string;
-} {
-  if (!raw) return { diffuse: '', normal: '', specular: '' };
-  const diff = raw.match(/texture_diffuse\s*=\s*"([^"]+)"/)?.[1] ?? '';
-  const norm = raw.match(/texture_normal\s*=\s*"([^"]+)"/)?.[1] ?? '';
-  const spec = raw.match(/texture_specular\s*=\s*"([^"]+)"/)?.[1] ?? '';
-  return { diffuse: diff, normal: norm, specular: spec };
-}
-
-function upsertMeshTextureInRaw(
-  raw: string | undefined,
-  texKey: 'texture_diffuse' | 'texture_normal' | 'texture_specular',
-  value: string
-): string {
-  const base = (raw || '').trim();
-  const re = new RegExp(`${texKey}\\s*=\\s*"[^"]*"`);
-  if (re.test(base)) {
-    if (!value.trim()) {
-      return base.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
-    }
-    return base.replace(re, `${texKey} = "${value.trim()}"`);
+function MeshSettingsFields({ raw, onChange }: { raw?: string; onChange: (value: string) => void }) {
+  const { groups, errors } = useMemo(() => readMeshSettings(raw), [raw]);
+  const [selection, setSelection] = useState(0);
+  const selected = Math.min(selection, groups.length - 1);
+  const group = groups[selected];
+  if (errors.length) {
+    return <p className="text-xs text-amber-300">请先修复下方高级字段第 {errors[0].line} 行的语法错误，再编辑贴图。</p>;
   }
-  if (!value.trim()) return base;
-  if (/meshsettings\s*=\s*\{/.test(base)) {
-    return base.replace(/meshsettings\s*=\s*\{/, `meshsettings = {\n\t${texKey} = "${value.trim()}"`);
+  return (
+    <div className="space-y-2">
+      <label className="ck3-label">
+        贴图设置
+        <select
+          className="ck3-select mt-1 font-mono text-xs w-full"
+          value={selected}
+          disabled={groups.length === 1}
+          onChange={(event) => setSelection(Number(event.target.value))}
+        >
+          {groups.map((item, i) => (
+            <option key={i} value={i}>
+              {item.exists
+                ? `meshsettings #${i + 1} · ${item.name ?? '未命名'} · index = ${item.index ?? '0'}`
+                : item.direct ? 'pdxmesh 直属贴图' : '填写贴图后创建 meshsettings'}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {textureKeys.map((key) => (
+          <label key={key} className="ck3-label">
+            {key}
+            <input
+              type="text"
+              value={group.texture(key)}
+              onChange={(event) => onChange(group.setTexture(key, event.target.value))}
+              className="ck3-input mt-1 font-mono text-xs"
+              placeholder={key === 'texture_specular' ? 'xxx_properties.dds' : `xxx_${key.slice(8)}.dds`}
+            />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function isColorGene(gene: DnaGeneValue): boolean {
+  return /^\d+$/.test(gene.template);
+}
+
+async function saveWithConfirmation(save: (overwrite: boolean) => Promise<SaveEntitiesResult>) {
+  const result = await save(false);
+  if (result.issues.some((issue) => issue.code === 'MODEL_FILE_CHANGED')) {
+    if (!window.confirm(`Mod 中的 ${result.relativePath} 已有不同内容。是否先备份该文件，再用当前编辑内容覆盖？`)) return;
+    return save(true);
   }
-  const block = `meshsettings = {\n\t${texKey} = "${value.trim()}"\n}`;
-  return base ? `${base}\n${block}` : block;
-}
-
-// Helper: derive approximate CSS color swatch from CK3 DNA color gene values (0..255 or 0..1)
-function isColorGene(geneName: string): boolean {
-  const lower = geneName.toLowerCase();
-  return lower.includes('color') || lower === 'hair_color' || lower === 'skin_color' || lower === 'eye_color';
-}
-
-function toByteSlider(val: number | undefined): number {
-  if (val === undefined || !Number.isFinite(val)) return 0;
-  if (val >= 0 && val <= 1) return Math.round(val * 255);
-  return Math.max(0, Math.min(255, Math.round(val)));
-}
-
-function fromByteSlider(byteVal: number, originalVal: number | undefined): number {
-  const clamped = Math.max(0, Math.min(255, Math.round(byteVal)));
-  if (originalVal !== undefined && originalVal > 0 && originalVal < 1) {
-    return Number((clamped / 255).toFixed(4));
-  }
-  return clamped;
+  return result;
 }
 
 function dnaColorSwatch(gene: DnaGeneValue): string {
@@ -138,7 +152,7 @@ function dnaColorSwatch(gene: DnaGeneValue): string {
   return `hsl(${h.toFixed(0)}, ${s.toFixed(0)}%, 48%)`;
 }
 
-export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNotify }) => {
+export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNotify, onDirtyChange, onRegisterSave }) => {
   const notify = useCallback(
     (type: 'success' | 'error' | 'info' | 'warning', message: string) => {
       onNotify?.(type, message);
@@ -149,8 +163,11 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
   const [activeTab, setActiveTab] = useState<StudioTab>('mesh');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [fileSearch, setFileSearch] = useState('');
+  const [page, setPage] = useState(0);
   const [files, setFiles] = useState<ModelFileEntry[]>([]);
   const [loadingFiles, setLoadingFiles] = useState(false);
+  const listRequest = useRef(0);
+  const [listRevision, setListRevision] = useState(0);
 
   // ---- TAB 1: .mesh ----
   const [selectedMeshEntry, setSelectedMeshEntry] = useState<ModelFileEntry | null>(null);
@@ -174,9 +191,25 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
   const [selectedDnaIndex, setSelectedDnaIndex] = useState<number>(0);
   const [dnaEntrySearch, setDnaEntrySearch] = useState('');
   const [geneSearch, setGeneSearch] = useState('');
+  const [savedAsset, setSavedAsset] = useState<AssetFileData | null>(null);
+  const [savedDna, setSavedDna] = useState<DnaFileData | null>(null);
+  const assetDirty = assetData !== savedAsset;
+  const dnaDirty = dnaData !== savedDna;
+  const canWrite = Boolean(modPath.trim());
+  const busy = loadingAsset || savingAsset || loadingDna || savingDna || loadingMesh;
+  const canSaveAsset = canWrite && assetDirty && !busy && !assetData?.issues.some(issue => issue.severity === 'error');
+  const canSaveDna = canWrite && dnaDirty && !busy && !dnaData?.issues.some(issue => issue.severity === 'error');
+  useEffect(() => {
+    onDirtyChange?.(assetDirty || dnaDirty);
+  }, [assetDirty, dnaDirty, onDirtyChange]);
+  const assetPreview = useMemo(() =>
+    showRawAsset && assetData ? (assetDirty ? serializeAssetFile(assetData) : assetData.rawContent) : '',
+    [showRawAsset, assetData, assetDirty]);
 
   // Load file list when tab / filter / search changes
+  useEffect(() => { setPage(0); }, [activeTab, sourceFilter, fileSearch]);
   const fetchFiles = useCallback(async () => {
+    const request = ++listRequest.current;
     setLoadingFiles(true);
     try {
       const list = await window.ck3Api.listModelFiles({
@@ -184,22 +217,26 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
         source: sourceFilter,
         kind: activeTab,
         search: fileSearch.trim() || undefined,
-        limit: 250,
+        offset: page * pageSize,
+        limit: pageSize + 1,
       });
-      setFiles(list);
+      if (request === listRequest.current) setFiles(list);
     } catch (err) {
       notify('error', `列出文件失败: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
-      setLoadingFiles(false);
+      if (request === listRequest.current) setLoadingFiles(false);
     }
-  }, [modPath, sourceFilter, activeTab, fileSearch, notify]);
+  }, [modPath, sourceFilter, activeTab, fileSearch, page, notify]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       fetchFiles();
     }, 180);
-    return () => window.clearTimeout(timer);
-  }, [fetchFiles]);
+    return () => {
+      window.clearTimeout(timer);
+      listRequest.current++;
+    };
+  }, [fetchFiles, listRevision]);
 
   // Select .mesh
   const handleSelectMesh = async (entry: ModelFileEntry) => {
@@ -248,7 +285,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
   };
 
   const handleCopyVanillaToMod = async (entry: ModelFileEntry) => {
-    if (entry.source !== 'vanilla') return;
+    if (entry.source !== 'vanilla' || !canWrite) return;
     try {
       const res = await window.ck3Api.copyVanillaToMod({
         vanillaRelativePath: entry.relativePath,
@@ -257,7 +294,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
       });
       if (res.success) {
         notify('success', `已复制到 Mod: ${res.targetRelativePath}`);
-        fetchFiles();
+        setListRevision((n) => n + 1);
       } else {
         notify('warning', res.message || '文件可能已存在');
       }
@@ -268,12 +305,16 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
 
   // Select .asset
   const handleSelectAsset = async (entry: ModelFileEntry) => {
-    setSelectedAssetEntry(entry);
+    if (assetDirty && !window.confirm('当前 .asset 有未保存的修改。要放弃修改并打开所选文件吗？')) return;
     setLoadingAsset(true);
-    setAssetData(null);
     try {
       const parsed = await window.ck3Api.readAssetFile(entry.relativePath, entry.source, modPath);
+      setSelectedAssetEntry(entry);
+      setSavedAsset(parsed);
       setAssetData(parsed);
+      if (parsed.issues.some((issue) => issue.severity === 'error')) {
+        notify('warning', '原文件存在语法错误，请先在源码中修复后重新打开。');
+      }
     } catch (err) {
       notify('error', `读取 .asset 失败: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -281,21 +322,25 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     }
   };
 
-  const handleSaveAsset = async () => {
-    if (!assetData || !selectedAssetEntry) return;
+  const handleSaveAsset = useCallback(async () => {
+    if (!assetData || !selectedAssetEntry || !canSaveAsset) return;
     setSavingAsset(true);
     try {
-      const res = await window.ck3Api.saveAssetFile({
+      const res = await saveWithConfirmation((overwrite) => window.ck3Api.saveAssetFile({
         modPath,
-        relativePath: selectedAssetEntry.relativePath,
+        relativePath: assetData.relativePath,
         data: assetData,
+        overwrite,
         backup: true,
-      });
+      }));
+      if (!res) return;
       if (res.success) {
         notify('success', `已保存 .asset 至 ${res.relativePath}`);
         setSelectedAssetEntry({ ...selectedAssetEntry, source: 'mod' });
-        setAssetData({ ...assetData, source: 'mod' });
-        fetchFiles();
+        const saved = { ...assetData, source: 'mod' as const, rawContent: res.writtenContent, issues: res.issues };
+        setAssetData(saved);
+        setSavedAsset(saved);
+        setListRevision((n) => n + 1);
       } else {
         notify('error', '保存 .asset 失败');
       }
@@ -304,7 +349,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     } finally {
       setSavingAsset(false);
     }
-  };
+  }, [assetData, selectedAssetEntry, canSaveAsset, modPath, notify]);
 
   const updateAssetMesh = (idx: number, patch: Partial<AssetPdxMeshEntry>) => {
     setAssetData((prev) => {
@@ -326,13 +371,17 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
 
   // Select DNA
   const handleSelectDna = async (entry: ModelFileEntry) => {
-    setSelectedDnaEntry(entry);
+    if (dnaDirty && !window.confirm('当前 DNA 文件有未保存的修改。要放弃修改并打开所选文件吗？')) return;
     setLoadingDna(true);
-    setDnaData(null);
-    setSelectedDnaIndex(0);
     try {
       const parsed = await window.ck3Api.readDnaFile(entry.relativePath, entry.source, modPath);
+      setSelectedDnaEntry(entry);
+      setSelectedDnaIndex(0);
+      setSavedDna(parsed);
       setDnaData(parsed);
+      if (parsed.issues.some((issue) => issue.severity === 'error')) {
+        notify('warning', '原文件存在语法错误，请先在源码中修复后重新打开。');
+      }
     } catch (err) {
       notify('error', `读取 DNA 文件失败: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -340,22 +389,28 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     }
   };
 
-  const handleSaveDna = async () => {
-    if (!dnaData || !selectedDnaEntry) return;
+  const handleSaveDna = useCallback(async () => {
+    if (!dnaData || !selectedDnaEntry || !canSaveDna) return;
     setSavingDna(true);
     try {
-      const res = await window.ck3Api.saveDnaFile({
+      const res = await saveWithConfirmation((overwrite) => window.ck3Api.saveDnaFile({
         modPath,
-        relativePath: selectedDnaEntry.relativePath,
+        relativePath: dnaData.relativePath,
         entries: dnaData.entries,
         header: dnaData.header,
+        extraRaw: dnaData.extraRaw,
+        rawContent: dnaData.rawContent,
+        overwrite,
         backup: true,
-      });
+      }));
+      if (!res) return;
       if (res.success) {
         notify('success', `已保存 ${res.entryCount} 条 DNA 数据至 ${res.relativePath}`);
         setSelectedDnaEntry({ ...selectedDnaEntry, source: 'mod' });
-        setDnaData({ ...dnaData, source: 'mod' });
-        fetchFiles();
+        const saved = { ...dnaData, source: 'mod' as const, rawContent: res.writtenContent, issues: res.issues };
+        setDnaData(saved);
+        setSavedDna(saved);
+        setListRevision((n) => n + 1);
       } else {
         notify('error', '保存 DNA 文件失败');
       }
@@ -364,7 +419,13 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     } finally {
       setSavingDna(false);
     }
-  };
+  }, [dnaData, selectedDnaEntry, canSaveDna, modPath, notify]);
+
+  useEffect(() => {
+    onRegisterSave?.(activeTab === 'asset' && canSaveAsset ? handleSaveAsset
+      : activeTab === 'dna' && canSaveDna ? handleSaveDna : null);
+    return () => onRegisterSave?.(null);
+  }, [activeTab, canSaveAsset, canSaveDna, handleSaveAsset, handleSaveDna, onRegisterSave]);
 
   const filteredDnaEntries = useMemo(() => {
     if (!dnaData) return [];
@@ -376,6 +437,9 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
 
   const currentDnaEntry: DnaEntry | null =
     dnaData && dnaData.entries[selectedDnaIndex] ? dnaData.entries[selectedDnaIndex] : null;
+  const nextColorGene = ['hair_color', 'skin_color', 'eye_color'].find(
+    (name) => !currentDnaEntry?.genes.some((gene) => gene.gene === name)
+  );
 
   const updateCurrentDnaEntry = (updater: (entry: DnaEntry) => DnaEntry) => {
     setDnaData((prev) => {
@@ -434,7 +498,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     if (!currentDnaEntry) return [];
     return currentDnaEntry.genes
       .map((gene, idx) => ({ gene, idx }))
-      .filter(({ gene }) => isColorGene(gene.gene));
+      .filter(({ gene }) => isColorGene(gene));
   }, [currentDnaEntry]);
 
   const morphGenes = useMemo(() => {
@@ -442,7 +506,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
     const q = geneSearch.trim().toLowerCase();
     return currentDnaEntry.genes
       .map((gene, idx) => ({ gene, idx }))
-      .filter(({ gene }) => !isColorGene(gene.gene))
+      .filter(({ gene }) => !isColorGene(gene))
       .filter(
         ({ gene }) =>
           !q ||
@@ -452,17 +516,18 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
   }, [currentDnaEntry, geneSearch]);
 
   const handleSelectFileItem = (entry: ModelFileEntry) => {
+    if (busy || entry.kind !== activeTab) return;
     if (activeTab === 'mesh') handleSelectMesh(entry);
     else if (activeTab === 'asset') handleSelectAsset(entry);
     else handleSelectDna(entry);
   };
 
-  const activeRelativePath =
+  const activeEntry =
     activeTab === 'mesh'
-      ? selectedMeshEntry?.relativePath
+      ? selectedMeshEntry
       : activeTab === 'asset'
-        ? selectedAssetEntry?.relativePath
-        : selectedDnaEntry?.relativePath;
+        ? selectedAssetEntry
+        : selectedDnaEntry;
 
   return (
     <div className="flex flex-col h-full min-h-0 bg-[#0f1117] text-[#e8e2d5]">
@@ -494,7 +559,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
               }`}
             >
               <FileCode2 className="w-3.5 h-3.5" />
-              实体配置 (.asset)
+              实体配置 (.asset){assetDirty && ' *'}
             </button>
             <button
               type="button"
@@ -506,16 +571,17 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
               }`}
             >
               <Dna className="w-3.5 h-3.5" />
-              人物基因 DNA
+              人物基因 DNA{dnaDirty && ' *'}
             </button>
           </div>
         </div>
 
         {/* Context Action Buttons */}
         <div className="flex items-center gap-2">
+          {!canWrite && <span className="text-xs text-amber-300">请先选择 Mod 才能复制或保存</span>}
           {activeTab === 'mesh' && selectedMeshEntry && (
             <>
-              {selectedMeshEntry.source === 'vanilla' && (
+              {canWrite && selectedMeshEntry.source === 'vanilla' && (
                 <button
                   type="button"
                   onClick={() => handleCopyVanillaToMod(selectedMeshEntry)}
@@ -550,7 +616,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                 <Code2 className="w-3.5 h-3.5" />
                 {showRawAsset ? '返回可视化' : '查看源码'}
               </button>
-              {selectedAssetEntry?.source === 'vanilla' && (
+              {canWrite && !assetDirty && selectedAssetEntry?.source === 'vanilla' && (
                 <button
                   type="button"
                   onClick={() => handleCopyVanillaToMod(selectedAssetEntry)}
@@ -563,7 +629,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
               <button
                 type="button"
                 onClick={handleSaveAsset}
-                disabled={savingAsset}
+                disabled={!canSaveAsset}
                 className="ck3-btn-gold text-xs py-1 px-3"
               >
                 {savingAsset ? (
@@ -577,7 +643,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
           )}
           {activeTab === 'dna' && dnaData && (
             <>
-              {selectedDnaEntry?.source === 'vanilla' && (
+              {canWrite && !dnaDirty && selectedDnaEntry?.source === 'vanilla' && (
                 <button
                   type="button"
                   onClick={() => handleCopyVanillaToMod(selectedDnaEntry)}
@@ -590,7 +656,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
               <button
                 type="button"
                 onClick={handleSaveDna}
-                disabled={savingDna}
+                disabled={!canSaveDna}
                 className="ck3-btn-gold text-xs py-1 px-3"
               >
                 {savingDna ? (
@@ -646,7 +712,14 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-[#1f2533]">
+          {(page > 0 || files.length > pageSize) && <div className="flex items-center justify-between p-2 text-xs text-[#a7b3c7]">
+            <button className="ck3-btn-ghost text-xs py-0.5" disabled={loadingFiles || page === 0}
+              onClick={() => setPage(page - 1)}>上一页</button>
+            第 {page + 1} 页
+            <button className="ck3-btn-ghost text-xs py-0.5" disabled={loadingFiles || files.length <= pageSize}
+              onClick={() => setPage(page + 1)}>下一页</button>
+          </div>}
+          <div key={page} className="flex-1 overflow-y-auto divide-y divide-[#1f2533]">
             {loadingFiles && files.length === 0 ? (
               <div className="flex items-center justify-center py-10 text-xs text-[#7d889e] gap-2">
                 <Loader2 className="w-4 h-4 animate-spin text-[#d4af37]" />
@@ -657,12 +730,13 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                 未找到匹配的 {activeTab === 'mesh' ? '.mesh' : activeTab === 'asset' ? '.asset' : 'DNA'} 文件
               </div>
             ) : (
-              files.map((entry) => {
-                const isSelected = activeRelativePath === entry.relativePath;
+              files.slice(0, pageSize).map((entry) => {
+                const isSelected = activeEntry?.relativePath === entry.relativePath && activeEntry.source === entry.source;
                 return (
                   <button
                     key={`${entry.source}:${entry.relativePath}`}
                     type="button"
+                    disabled={busy || entry.kind !== activeTab}
                     onClick={() => handleSelectFileItem(entry)}
                     className={`w-full text-left px-3 py-2 transition-colors ${
                       isSelected
@@ -700,11 +774,13 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
             {/* 3D Viewport */}
             <div className="flex-1 min-w-0 p-3 relative flex flex-col">
               <div className="flex-1 min-h-0 relative">
-                <MeshViewport3D
-                  mesh={meshData}
-                  displayMode={viewportMode}
-                  onDisplayModeChange={setViewportMode}
-                />
+                <React.Suspense fallback={<p className="p-3 text-xs">正在加载 3D 视口…</p>}>
+                  <MeshViewport3D
+                    mesh={meshData}
+                    displayMode={viewportMode}
+                    onDisplayModeChange={setViewportMode}
+                  />
+                </React.Suspense>
                 {loadingMesh && (
                   <div className="absolute inset-0 rounded-lg bg-[#0f1117]/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
                     <Loader2 className="w-7 h-7 text-[#d4af37] animate-spin mb-2" />
@@ -861,9 +937,9 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
 
         {activeTab === 'asset' && (
           <div className="flex-1 min-w-0 min-h-0 overflow-y-auto p-4">
-            {loadingAsset ? (
+            {loadingAsset || savingAsset ? (
               <div className="flex items-center justify-center h-full text-sm text-[#9aa3b2] gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" /> 读取 .asset 文件中...
+                <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" /> {savingAsset ? '正在保存…' : '读取 .asset 文件中…'}
               </div>
             ) : !assetData ? (
               <div className="flex flex-col items-center justify-center h-full text-center text-[#7d889e]">
@@ -874,11 +950,11 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
               <div className="space-y-2 h-full flex flex-col">
                 <div className="flex items-center justify-between text-xs text-[#9aa3b2]">
                   <span className="font-mono">{assetData.relativePath}</span>
-                  <span>只读预览 (结构化保存会保留 extraRaw)</span>
+                  <span>{assetDirty ? '待保存源码预览' : '只读源码'}</span>
                 </div>
                 <textarea
                   readOnly
-                  value={assetData.rawContent}
+                  value={assetPreview}
                   className="ck3-textarea flex-1 min-h-[420px]"
                 />
               </div>
@@ -924,7 +1000,6 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                     </button>
                   </div>
                   {assetData.meshes.map((m, idx) => {
-                    const textures = extractMeshTextures(m.extraRaw);
                     return (
                       <div key={idx} className="ck3-card p-3.5 space-y-3">
                         <div className="flex items-center justify-between gap-2">
@@ -980,62 +1055,11 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                             />
                           </div>
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                          <div>
-                            <label className="ck3-label">meshsettings: texture_diffuse</label>
-                            <input
-                              type="text"
-                              value={textures.diffuse}
-                              onChange={(e) =>
-                                updateAssetMesh(idx, {
-                                  extraRaw: upsertMeshTextureInRaw(
-                                    m.extraRaw,
-                                    'texture_diffuse',
-                                    e.target.value
-                                  ),
-                                })
-                              }
-                              className="ck3-input font-mono text-xs"
-                              placeholder="xxx_diffuse.dds"
-                            />
-                          </div>
-                          <div>
-                            <label className="ck3-label">meshsettings: texture_normal</label>
-                            <input
-                              type="text"
-                              value={textures.normal}
-                              onChange={(e) =>
-                                updateAssetMesh(idx, {
-                                  extraRaw: upsertMeshTextureInRaw(
-                                    m.extraRaw,
-                                    'texture_normal',
-                                    e.target.value
-                                  ),
-                                })
-                              }
-                              className="ck3-input font-mono text-xs"
-                              placeholder="xxx_normal.dds"
-                            />
-                          </div>
-                          <div>
-                            <label className="ck3-label">meshsettings: texture_specular</label>
-                            <input
-                              type="text"
-                              value={textures.specular}
-                              onChange={(e) =>
-                                updateAssetMesh(idx, {
-                                  extraRaw: upsertMeshTextureInRaw(
-                                    m.extraRaw,
-                                    'texture_specular',
-                                    e.target.value
-                                  ),
-                                })
-                              }
-                              className="ck3-input font-mono text-xs"
-                              placeholder="xxx_properties.dds"
-                            />
-                          </div>
-                        </div>
+                        <MeshSettingsFields
+                          key={assetData.relativePath + ':' + idx}
+                          raw={m.extraRaw}
+                          onChange={(extraRaw) => updateAssetMesh(idx, { extraRaw })}
+                        />
                         <div>
                           <label className="ck3-label">高级/保留字段 (extraRaw)</label>
                           <textarea
@@ -1067,7 +1091,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                                     name: `new_entity_${prev.entities.length + 1}`,
                                     pdxmesh: prev.meshes[0]?.name || '',
                                     scale: 1.0,
-                                    locators: {},
+                                    locators: [],
                                   },
                                 ],
                               }
@@ -1081,7 +1105,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                   </div>
                   {assetData.entities.map((ent, idx) => {
                     const defaultState = extractQuotedOrBareField(ent.extraRaw, 'default_state');
-                    const locatorEntries = Object.entries(ent.locators || {});
+                    const locatorEntries = ent.locators ?? [];
                     return (
                       <div key={idx} className="ck3-card p-3.5 space-y-3">
                         <div className="flex items-center justify-between">
@@ -1165,10 +1189,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                               type="button"
                               onClick={() =>
                                 updateAssetEntity(idx, {
-                                  locators: {
-                                    ...(ent.locators || {}),
-                                    [`locator_${locatorEntries.length + 1}`]: '',
-                                  },
+                                  locators: [...locatorEntries, { name: `locator_${locatorEntries.length + 1}` }],
                                 })
                               }
                               className="text-[11px] text-[#e8c962] hover:underline"
@@ -1176,38 +1197,34 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                               + 添加挂点
                             </button>
                           </div>
-                          {locatorEntries.map(([k, v], li) => (
+                          {locatorEntries.map((loc, li) => (
                             <div key={li} className="flex items-center gap-2">
                               <input
                                 type="text"
-                                value={k}
+                                value={loc.name}
                                 onChange={(e) => {
-                                  const next: Record<string, string> = {};
-                                  for (const [ek, ev] of Object.entries(ent.locators || {})) {
-                                    next[ek === k ? e.target.value : ek] = ev;
-                                  }
+                                  const next = [...locatorEntries];
+                                  next[li] = { ...loc, name: e.target.value };
                                   updateAssetEntity(idx, { locators: next });
                                 }}
                                 className="ck3-input font-mono text-xs w-44"
                                 placeholder="locator key"
                               />
-                              <input
-                                type="text"
-                                value={v}
-                                onChange={(e) =>
-                                  updateAssetEntity(idx, {
-                                    locators: { ...(ent.locators || {}), [k]: e.target.value },
-                                  })
-                                }
-                                className="ck3-input font-mono text-xs flex-1"
-                                placeholder="locator value"
+                              <textarea
+                                rows={2}
+                                value={loc.extraRaw ?? ''}
+                                onChange={(e) => {
+                                  const next = [...locatorEntries];
+                                  next[li] = { ...loc, extraRaw: e.target.value };
+                                  updateAssetEntity(idx, { locators: next });
+                                }}
+                                className="ck3-textarea font-mono text-xs flex-1"
+                                placeholder="position = { 0 0 0 }"
                               />
                               <button
                                 type="button"
                                 onClick={() => {
-                                  const next = { ...(ent.locators || {}) };
-                                  delete next[k];
-                                  updateAssetEntity(idx, { locators: next });
+                                  updateAssetEntity(idx, { locators: locatorEntries.filter((_, i) => i !== li) });
                                 }}
                                 className="p-1 text-[#9aa3b2] hover:text-rose-400"
                               >
@@ -1237,9 +1254,9 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
 
         {activeTab === 'dna' && (
           <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
-            {loadingDna ? (
+            {loadingDna || savingDna ? (
               <div className="flex-1 flex items-center justify-center text-sm text-[#9aa3b2] gap-2">
-                <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" /> 读取 DNA 数据中...
+                <Loader2 className="w-5 h-5 animate-spin text-[#d4af37]" /> {savingDna ? '正在保存…' : '读取 DNA 数据中…'}
               </div>
             ) : !dnaData ? (
               <div className="flex-1 flex flex-col items-center justify-center text-center text-[#7d889e]">
@@ -1336,12 +1353,13 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                         <div>
                           <label className="ck3-label">类型 (type)</label>
                           <select
-                            value={currentDnaEntry.type ?? 'male'}
+                            value={currentDnaEntry.type ?? ''}
                             onChange={(e) =>
-                              updateCurrentDnaEntry((ent) => ({ ...ent, type: e.target.value }))
+                              updateCurrentDnaEntry((ent) => ({ ...ent, type: e.target.value || undefined }))
                             }
                             className="ck3-select w-full font-mono text-xs"
                           >
+                            <option value="">未指定</option>
                             <option value="male">male (男性)</option>
                             <option value="female">female (女性)</option>
                             <option value="boy">boy</option>
@@ -1372,13 +1390,15 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                           </h3>
                           <button
                             type="button"
+                            disabled={!nextColorGene}
+                            title={nextColorGene ? `添加 ${nextColorGene}` : '已包含全部三种颜色基因'}
                             onClick={() =>
-                              updateCurrentDnaEntry((ent) => ({
+                              nextColorGene && updateCurrentDnaEntry((ent) => ({
                                 ...ent,
                                 genes: [
                                   ...ent.genes,
                                   {
-                                    gene: 'hair_color',
+                                    gene: nextColorGene,
                                     template: '120',
                                     value: 128,
                                     secondaryTemplate: '120',
@@ -1387,7 +1407,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                                 ],
                               }))
                             }
-                            className="text-[11px] text-[#e8c962] hover:underline"
+                            className="text-[11px] text-[#e8c962] hover:underline disabled:opacity-50"
                           >
                             + 添加颜色基因
                           </button>
@@ -1630,10 +1650,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                                       const next = [...ent.genes];
                                       next[idx] = {
                                         ...next[idx],
-                                        value: fromByteSlider(
-                                          Number(e.target.value),
-                                          next[idx].value
-                                        ),
+                                        value: toByteSlider(Number(e.target.value)),
                                       };
                                       return { ...ent, genes: next };
                                     })
@@ -1650,10 +1667,7 @@ export const ModelStudioView: React.FC<ModelStudioViewProps> = ({ modPath, onNot
                                       const next = [...ent.genes];
                                       next[idx] = {
                                         ...next[idx],
-                                        value: fromByteSlider(
-                                          Number(e.target.value),
-                                          next[idx].value
-                                        ),
+                                        value: toByteSlider(Number(e.target.value)),
                                       };
                                       return { ...ent, genes: next };
                                     })

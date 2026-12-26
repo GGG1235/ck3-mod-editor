@@ -36,6 +36,7 @@ export const App: React.FC = () => {
   const [mods, setMods] = useState<ModSummary[]>([]);
   const [activeModId, setActiveModId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<NavTabId>('dashboard');
+  const [codeTarget, setCodeTarget] = useState('');
   const [loadingMods, setLoadingMods] = useState(false);
   const [newModOpen, setNewModOpen] = useState(false);
   const [dirtyTabs, setDirtyTabs] = useState<Partial<Record<NavTabId, boolean>>>({});
@@ -113,8 +114,37 @@ export const App: React.FC = () => {
 
   const activeMod = mods.find((m) => m.id === activeModId) ?? null;
 
+  // Keep the identity stable while the active editor is mounted. Its own state
+  // must not be reset by a parent render (e.g. registering Ctrl+S).
+  const markDirty = useCallback((dirty: boolean) => {
+    setDirtyTabs(prev => !!prev[activeTab] === dirty ? prev : { ...prev, [activeTab]: dirty });
+  }, [activeTab]);
+  const dirty = !!dirtyTabs[activeTab];
+  const canLeave = useCallback(() => {
+    return !saving && (!dirty || window.confirm('当前页面有未保存的更改。确定放弃更改并离开吗？'));
+  }, [dirty, saving]);
+  const selectTab = (tab: NavTabId) => {
+    if (tab === activeTab || !canLeave()) return;
+    markDirty(false);
+    setCodeTarget('');
+    setActiveTab(tab);
+  };
+
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, [dirty]);
+
   const handleSelectMod = useCallback(
-    async (modId: string) => {
+    async (modId: string, alreadyConfirmed = false) => {
+      if (modId === activeModId || (!alreadyConfirmed && !canLeave())) return;
+      markDirty(false);
+      setCodeTarget('');
       setActiveModId(modId);
       if (settings && modId) {
         const recent = [modId, ...settings.recentModIds.filter((x) => x !== modId)].slice(0, 10);
@@ -129,17 +159,18 @@ export const App: React.FC = () => {
         }
       }
     },
-    [settings]
+    [activeModId, canLeave, markDirty, settings]
   );
 
   const handleCreateMod = useCallback(
     async (input: CreateModInput) => {
+      if (!canLeave()) return;
       const created = await window.ck3Api.createMod(input);
       await refreshMods(settings?.modsDirectory);
-      await handleSelectMod(created.id);
+      await handleSelectMod(created.id, true);
       toast.success(`已创建新 Mod：${created.name}`, created.directoryPath);
     },
-    [handleSelectMod, refreshMods, settings?.modsDirectory, toast]
+    [canLeave, handleSelectMod, refreshMods, settings?.modsDirectory, toast]
   );
 
   const handleUpdateDescriptor = useCallback(
@@ -237,10 +268,6 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [triggerSave]);
 
-  const setTabDirty = useCallback((tab: NavTabId, dirty: boolean) => {
-    setDirtyTabs((prev) => (prev[tab] === dirty ? prev : { ...prev, [tab]: dirty }));
-  }, []);
-
   const handleStudioNotify = useCallback(
     (type: 'success' | 'error' | 'info' | 'warning', message: string) => {
       toast.notify(type, message);
@@ -248,14 +275,10 @@ export const App: React.FC = () => {
     [toast]
   );
 
-  const handleJumpToCode = useCallback(
-    (relativePath: string) => {
-      navigator.clipboard?.writeText(relativePath).catch(() => {});
-      setActiveTab('code');
-      toast.info('已切换至源码视图（路径已复制）', relativePath);
-    },
-    [toast]
-  );
+  const handleJumpToCode = (relativePath: string) => {
+    setCodeTarget(relativePath);
+    setActiveTab('code');
+  };
 
   if (booting) {
     return (
@@ -280,7 +303,7 @@ export const App: React.FC = () => {
     <div className="h-screen w-screen overflow-hidden flex bg-[#0f1117] text-[#e8e2d5]">
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         activeMod={activeMod}
         dirtyTabs={dirtyTabs}
         ck3Version={ck3Info?.version}
@@ -295,14 +318,17 @@ export const App: React.FC = () => {
           onOpenFolder={() => activeMod && handleOpenFolder(activeMod.directoryPath)}
           onLaunchCk3={handleLaunchCk3}
           onSave={triggerSave}
-          onRefreshMods={() => refreshMods(settings.modsDirectory)}
+          onRefreshMods={() => {
+            if (dirty) toast.warning('请先保存当前更改再刷新 Mod 列表');
+            else refreshMods(settings.modsDirectory);
+          }}
           canSave={hasSaveHandler}
           isDirty={!!dirtyTabs[activeTab]}
           saving={saving}
           launching={launching}
         />
 
-        <main className="flex-1 min-h-0 overflow-hidden">
+        <main key={activeMod?.directoryPath ?? ''} className="flex-1 min-h-0 overflow-hidden">
           {activeTab === 'dashboard' && (
             <ModDashboard
               mods={mods}
@@ -311,7 +337,7 @@ export const App: React.FC = () => {
               modsDirectory={settings.modsDirectory}
               loading={loadingMods}
               onSelectMod={(id) => handleSelectMod(id)}
-              onOpenEditor={(tab) => setActiveTab(tab)}
+              onOpenEditor={selectTab}
               onOpenNewMod={() => setNewModOpen(true)}
               onRefresh={() => refreshMods(settings.modsDirectory)}
               onOpenFolder={handleOpenFolder}
@@ -323,7 +349,7 @@ export const App: React.FC = () => {
           {activeTab === 'traits' && (
             <TraitEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('traits', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -332,7 +358,7 @@ export const App: React.FC = () => {
           {activeTab === 'decisions' && (
             <DecisionEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('decisions', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -341,7 +367,7 @@ export const App: React.FC = () => {
           {activeTab === 'events' && (
             <EventEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('events', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -350,7 +376,7 @@ export const App: React.FC = () => {
           {activeTab === 'modifiers' && (
             <ModifierEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('modifiers', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -359,16 +385,19 @@ export const App: React.FC = () => {
           {activeTab === 'localization' && (
             <LocalizationEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('localization', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
           )}
 
-          {activeTab === 'code' && (
+          {(activeTab === 'code' || activeTab === 'appearance') && (
             <CodeAndVanillaBrowser
+              key={activeTab}
+              appearanceMode={activeTab === 'appearance'}
+              initialFile={codeTarget}
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('code', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -377,7 +406,7 @@ export const App: React.FC = () => {
           {activeTab === 'landed_titles' && (
             <LandedTitlesEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('landed_titles', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -386,7 +415,7 @@ export const App: React.FC = () => {
           {activeTab === 'bookmarks_history' && (
             <BookmarkHistoryEditor
               activeMod={activeMod}
-              onDirtyChange={(d) => setTabDirty('bookmarks_history', d)}
+              onDirtyChange={markDirty}
               onRegisterSave={registerSave}
               onModChanged={() => refreshMods(settings.modsDirectory)}
             />
@@ -394,7 +423,7 @@ export const App: React.FC = () => {
 
           {activeTab === 'map_editor' &&
             (activeMod ? (
-              <MapEditorView modPath={activeMod.directoryPath} onNotify={handleStudioNotify} />
+              <MapEditorView onDirtyChange={markDirty} modPath={activeMod.directoryPath} onNotify={handleStudioNotify} />
             ) : (
               <div className="h-full flex items-center justify-center text-sm text-[#8a94a6]">
                 请先在「Mod 总览」或顶部栏选择一个 Mod。
@@ -403,6 +432,8 @@ export const App: React.FC = () => {
 
           {activeTab === 'model_studio' && (
             <ModelStudioView
+              onDirtyChange={markDirty}
+              onRegisterSave={registerSave}
               modPath={activeMod?.directoryPath ?? ''}
               onNotify={handleStudioNotify}
             />
@@ -422,7 +453,7 @@ export const App: React.FC = () => {
                 refreshMods(next.modsDirectory);
               }}
               onRegisterSave={registerSave}
-              onDirtyChange={(d) => setTabDirty('settings', d)}
+              onDirtyChange={markDirty}
             />
           )}
         </main>

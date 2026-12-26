@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { decodeDdsFileInfo } from '../core';
+import { isTextFile } from '../shared/fileKinds';
 import type {
   CopyVanillaToModInput,
   CopyVanillaToModResult,
@@ -17,7 +18,9 @@ import {
   readUtf8File,
   resolveSafeChildPath,
   toPosixPath,
-  walkFilesRecursive,
+  maybeBackupFile,
+  replaceFileAtomic,
+  resolveModWritePath,
 } from './fsUtils';
 import { loadSettings, validateCk3Install } from './settings';
 
@@ -26,7 +29,9 @@ const ddsPreviewCache = new Map<string, DdsPreviewResult>();
 
 let cachedIndex: VanillaIndex | null = null;
 let cachedIndexInstallPath = '';
-let cachedVanillaFiles: VanillaFileEntry[] | null = null;
+type IndexedFile = Omit<VanillaFileEntry, 'size' | 'modifiedAt'>;
+let cachedVanillaFiles: Promise<IndexedFile[]> | null = null;
+let lastTextSearch: { key: string; matches: Promise<IndexedFile[]> } | undefined;
 let cachedFilesInstallPath = '';
 
 const IGNORED_TOP_BLOCK_KEYS = new Set([
@@ -180,6 +185,14 @@ function extractNamespaces(text: string): string[] {
 
 function classifyVanillaRelativePath(relPosix: string): VanillaCategory {
   const lower = relPosix.toLowerCase();
+  if (lower.startsWith('common/ethnicities/')) return 'ethnicities';
+  if (lower.startsWith('common/culture/cultures/')) return 'cultures';
+  if (lower.startsWith('common/genes/')) return 'genes';
+  if (lower.startsWith('common/dna_data/')) return 'dna';
+  if (lower.startsWith('gfx/portraits/')) return 'portraits';
+  if (lower.endsWith('.asset')) return 'assets';
+  if (lower.endsWith('.mesh')) return 'models';
+  if (lower.startsWith('history/')) return 'history';
   if (lower.startsWith('common/traits/')) return 'traits';
   if (lower.startsWith('common/decisions/')) return 'decisions';
   if (lower.startsWith('events/')) return 'events';
@@ -192,74 +205,55 @@ function classifyVanillaRelativePath(relPosix: string): VanillaCategory {
   return 'other';
 }
 
-function toVanillaEntry(gamePath: string, fullPath: string): VanillaFileEntry | null {
-  let stat: fs.Stats;
-  try {
-    stat = fs.statSync(fullPath);
-  } catch {
-    return null;
+// Only stat the visible page. A typical installation has tens of thousands of
+// assets. Reading those synchronously would block the Electron main thread.
+async function collectVanillaFiles(gamePath: string): Promise<IndexedFile[]> {
+  const files: IndexedFile[] = [];
+  const dirs = [''];
+  for (let i = 0; i < dirs.length;) {
+    const batch = dirs.slice(i, i + 24);
+    i += batch.length;
+    await Promise.all(batch.map(async dir => {
+      const children = await fs.promises.readdir(path.join(gamePath, dir), { withFileTypes: true });
+      for (const child of children) {
+        const relativePath = dir + child.name;
+        if (child.isDirectory()) dirs.push(relativePath + '/');
+        if (!child.isFile()) continue;
+        files.push({
+          relativePath,
+          absolutePath: path.join(gamePath, relativePath),
+          fileName: child.name,
+          category: classifyVanillaRelativePath(relativePath),
+          extension: path.extname(child.name).toLowerCase(),
+        });
+      }
+    }));
   }
-  const relativePath = toPosixPath(path.relative(gamePath, fullPath));
-  return {
-    relativePath,
-    absolutePath: fullPath,
-    fileName: path.basename(fullPath),
-    category: classifyVanillaRelativePath(relativePath),
-    extension: path.extname(fullPath).toLowerCase(),
-    size: stat.size,
-    modifiedAt: stat.mtimeMs,
-  };
+  return files.sort((a, b) => a.relativePath.localeCompare(b.relativePath, 'en'));
 }
 
-function collectVanillaFiles(gamePath: string): VanillaFileEntry[] {
-  const targetSubdirs = [
-    'common/traits',
-    'common/decisions',
-    'common/modifiers',
-    'events',
-    'localization/simp_chinese',
-    'localization/english',
-    'gfx/interface/icons/traits',
-    'gfx/interface/illustrations/decisions',
-  ];
-
-  const entries: VanillaFileEntry[] = [];
-  for (const sub of targetSubdirs) {
-    const dir = path.join(gamePath, sub);
-    if (!fs.existsSync(dir)) continue;
-    const files = walkFilesRecursive(dir, (_full, d) => {
-      const ext = path.extname(d.name).toLowerCase();
-      return ext === '.txt' || ext === '.yml' || ext === '.dds' || ext === '.gui' || ext === '.gfx';
-    });
-    for (const f of files) {
-      const entry = toVanillaEntry(gamePath, f);
-      if (entry) entries.push(entry);
-    }
+function getOrLoadVanillaFiles(gamePath: string, forceRefresh = false): Promise<IndexedFile[]> {
+  if (!cachedVanillaFiles || forceRefresh || cachedFilesInstallPath !== gamePath) {
+    lastTextSearch = undefined;
+    cachedFilesInstallPath = gamePath;
+    const pending = collectVanillaFiles(gamePath);
+    cachedVanillaFiles = pending;
+    pending.catch(() => { if (cachedVanillaFiles === pending) cachedVanillaFiles = null; });
   }
-
-  entries.sort((a, b) => a.relativePath.localeCompare(b.relativePath, 'en'));
-  return entries;
-}
-
-function getOrLoadVanillaFiles(gamePath: string, forceRefresh = false): VanillaFileEntry[] {
-  if (!forceRefresh && cachedVanillaFiles && cachedFilesInstallPath === gamePath) {
-    return cachedVanillaFiles;
-  }
-  cachedVanillaFiles = collectVanillaFiles(gamePath);
-  cachedFilesInstallPath = gamePath;
   return cachedVanillaFiles;
 }
 
-export function getVanillaIndex(forceRefresh = false): VanillaIndex {
+export async function getVanillaIndex(forceRefresh = false): Promise<VanillaIndex> {
   const { installPath, gamePath, version } = getVanillaGameRoot();
   if (!forceRefresh && cachedIndex && cachedIndexInstallPath === installPath) {
     return cachedIndex;
   }
 
   const errors: string[] = [];
-  const files = getOrLoadVanillaFiles(gamePath, forceRefresh);
+  const files = await getOrLoadVanillaFiles(gamePath, forceRefresh);
 
   const counts: Record<VanillaCategory, number> = {
+    ethnicities: 0, cultures: 0, genes: 0, dna: 0, portraits: 0, assets: 0, models: 0, history: 0,
     traits: 0,
     decisions: 0,
     events: 0,
@@ -332,48 +326,53 @@ export function getVanillaIndex(forceRefresh = false): VanillaIndex {
   return cachedIndex;
 }
 
-export function listVanillaFiles(input: ListVanillaFilesInput = {}): ListVanillaFilesResult {
+async function findInText(files: IndexedFile[], query: string, key: string): Promise<IndexedFile[]> {
+  const matches: IndexedFile[] = [];
+  for (let i = 0; i < files.length; i += 12) {
+    if (lastTextSearch?.key !== key) return [];
+    const batch = files.slice(i, i + 12);
+    const hits = await Promise.all(batch.map(async file => {
+      if (!isTextFile(file.fileName)) return false;
+      const text = await fs.promises.readFile(file.absolutePath, 'utf8');
+      return text.toLowerCase().includes(query);
+    }));
+    matches.push(...batch.filter((_file, j) => hits[j]));
+  }
+  return matches;
+}
+
+export async function listVanillaFiles(input: ListVanillaFilesInput = {}): Promise<ListVanillaFilesResult> {
   const { gamePath } = getVanillaGameRoot();
   const limit = Math.max(1, Math.min(input.limit ?? 200, 1000));
   const offset = Math.max(0, input.offset ?? 0);
-
-  let pool: VanillaFileEntry[];
-  if (input.subPath && input.subPath.trim().length > 0) {
-    const safeDir = resolveSafeChildPath(gamePath, input.subPath.trim());
-    if (!fs.existsSync(safeDir) || !fs.statSync(safeDir).isDirectory()) {
-      return { total: 0, offset, limit, files: [] };
+  let files = await getOrLoadVanillaFiles(gamePath);
+  if (input.subPath?.trim()) {
+    const dir = resolveSafeChildPath(gamePath, input.subPath.trim());
+    const prefix = toPosixPath(path.relative(gamePath, dir)).toLowerCase();
+    if (prefix) files = files.filter(f => f.relativePath.toLowerCase().startsWith(prefix + '/'));
+  }
+  if (input.category && input.category !== 'all') files = files.filter(f => f.category === input.category);
+  if (input.extension?.trim()) {
+    const ext = input.extension.trim().toLowerCase().replace(/^\.?/, '.');
+    files = files.filter(f => f.extension === ext);
+  }
+  const q = input.search?.trim().toLowerCase();
+  if (q && input.searchContent) {
+    const key = JSON.stringify([gamePath, input.category, input.subPath, input.extension, q]);
+    if (lastTextSearch?.key !== key) {
+      // Defer the first batch until the cancellation key has been published.
+      lastTextSearch = { key, matches: Promise.resolve().then(() => findInText(files, q, key)) };
     }
-    const rawFiles = walkFilesRecursive(safeDir, undefined, 6);
-    pool = rawFiles
-      .map((f) => toVanillaEntry(gamePath, f))
-      .filter((e): e is VanillaFileEntry => e !== null);
-  } else {
-    pool = getOrLoadVanillaFiles(gamePath);
+    files = await lastTextSearch.matches;
+  } else if (q) {
+    const normalized = toPosixPath(q);
+    files = files.filter(f => f.relativePath.toLowerCase().includes(normalized));
   }
-
-  let filtered = pool;
-  if (input.category && input.category !== 'all') {
-    filtered = filtered.filter((f) => f.category === input.category);
-  }
-  if (input.extension && input.extension.trim().length > 0) {
-    const extNorm = input.extension.trim().toLowerCase();
-    const targetExt = extNorm.startsWith('.') ? extNorm : `.${extNorm}`;
-    filtered = filtered.filter((f) => f.extension === targetExt);
-  }
-  if (input.search && input.search.trim().length > 0) {
-    const q = input.search.trim().toLowerCase();
-    filtered = filtered.filter(
-      (f) =>
-        f.relativePath.toLowerCase().includes(q) || f.fileName.toLowerCase().includes(q)
-    );
-  }
-
-  return {
-    total: filtered.length,
-    offset,
-    limit,
-    files: filtered.slice(offset, offset + limit),
-  };
+  const page = files.slice(offset, offset + limit).map(file => {
+    const stat = fs.statSync(file.absolutePath);
+    return { ...file, size: stat.size, modifiedAt: stat.mtimeMs };
+  });
+  return { total: files.length, offset, limit, files: page };
 }
 
 export function readVanillaFile(relativePath: string): FileReadResult {
@@ -382,6 +381,7 @@ export function readVanillaFile(relativePath: string): FileReadResult {
   if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
     throw new Error(`未找到原版文件: ${relativePath}`);
   }
+  if (!isTextFile(relativePath)) throw new Error('该资源不支持文本预览。');
   const info = readUtf8File(absPath);
   return {
     relativePath: toPosixPath(path.relative(gamePath, absPath)),
@@ -403,7 +403,7 @@ export function copyVanillaToMod(input: CopyVanillaToModInput): CopyVanillaToMod
   }
 
   const targetRel = (input.targetRelativePath || input.vanillaRelativePath).trim();
-  const targetPath = resolveSafeChildPath(input.modPath, targetRel);
+  const targetPath = resolveModWritePath(input.modPath, targetRel);
 
   if (fs.existsSync(targetPath) && !input.overwrite) {
     return {
@@ -417,7 +417,12 @@ export function copyVanillaToMod(input: CopyVanillaToModInput): CopyVanillaToMod
   }
 
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-  fs.copyFileSync(sourcePath, targetPath);
+  const backupPath = maybeBackupFile(targetPath, input.overwrite);
+  if (input.overwrite) {
+    replaceFileAtomic(targetPath, temp => fs.copyFileSync(sourcePath, temp, fs.constants.COPYFILE_EXCL));
+  } else {
+    fs.copyFileSync(sourcePath, targetPath, fs.constants.COPYFILE_EXCL);
+  }
   const stat = fs.statSync(targetPath);
 
   return {
@@ -426,6 +431,7 @@ export function copyVanillaToMod(input: CopyVanillaToModInput): CopyVanillaToMod
     targetPath,
     targetRelativePath: toPosixPath(path.relative(input.modPath, targetPath)),
     bytesCopied: stat.size,
+    backupPath,
   };
 }
 
@@ -541,5 +547,6 @@ export function clearVanillaCaches(): void {
   cachedIndexInstallPath = '';
   cachedVanillaFiles = null;
   cachedFilesInstallPath = '';
+  lastTextSearch = undefined;
   ddsPreviewCache.clear();
 }

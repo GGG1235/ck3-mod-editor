@@ -209,6 +209,8 @@ export function parsePdxMeshBuffer(
           const matNode = meshNode.children.find((c) => c.name === 'material');
           const sub: PdxSubMesh = {
             name: meshNodes.length > 1 ? `${shape.name}_${mIdx}` : shape.name,
+            shapeName: shape.name,
+            materialIndex: mIdx,
             positions,
             normals,
             uvs,

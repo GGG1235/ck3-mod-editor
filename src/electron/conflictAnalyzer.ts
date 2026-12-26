@@ -1,13 +1,15 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { parseEventsFile, parseModDescriptor } from '../core';
+import { parseEventsFile } from '../core';
 import type {
   BrokenLinkIssue,
   ConflictAnalysisReport,
   ModConflictItem,
 } from '../shared/types';
 import { readUtf8File, toPosixPath, walkFilesRecursive } from './fsUtils';
-import { loadSettings, validateCk3Install } from './settings';
+import { loadSettings } from './settings';
+import { appearanceFiles, appearanceBrokenLinks } from './ethnicityValidation';
+import { covers, effectiveFiles, fileKey, getLoadOrder, type AnalysisSettings, type ModLayer } from './modLoadOrder';
 
 const IGNORED_MOD_RELATIVE_FILES = new Set([
   'descriptor.mod',
@@ -23,17 +25,6 @@ function shouldScanRelativePath(relPosix: string): boolean {
   if (lower.startsWith('.git/') || lower.startsWith('.vscode/')) return false;
   if (lower.endsWith('.bak') || lower.endsWith('.tmp') || lower.endsWith('.log')) return false;
   return true;
-}
-
-function readDescriptorName(modDir: string, fallbackId: string): string {
-  const descPath = path.join(modDir, 'descriptor.mod');
-  if (!fs.existsSync(descPath)) return fallbackId;
-  try {
-    const parsed = parseModDescriptor(readUtf8File(descPath).content);
-    return (parsed.name || fallbackId).trim();
-  } catch {
-    return fallbackId;
-  }
 }
 
 function collectModRelativeFiles(modDir: string): string[] {
@@ -52,61 +43,19 @@ function collectModRelativeFiles(modDir: string): string[] {
   return rels;
 }
 
-function scanLandedTitleIds(modDir: string, gamePath: string): Set<string> {
+function scanDefinitionIds(layers: ModLayer[], folder: string, pattern: RegExp): Set<string> {
   const ids = new Set<string>();
-  const titleRegex = /\b([hekdcb]_[A-Za-z0-9_]+)\s*=\s*\{/g;
-  const dirs = [path.join(modDir, 'common/landed_titles')];
-  if (fs.existsSync(path.join(gamePath, 'common/landed_titles'))) {
-    dirs.push(path.join(gamePath, 'common/landed_titles'));
-  }
-
-  for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue;
-    const files = walkFilesRecursive(dir, (_p, e) => e.name.toLowerCase().endsWith('.txt'));
-    for (const f of files) {
-      try {
-        const text = readUtf8File(f).content;
-        titleRegex.lastIndex = 0;
-        let m: RegExpExecArray | null;
-        while ((m = titleRegex.exec(text)) !== null) {
-          ids.add(m[1]);
-        }
-      } catch {
-        // ignore unreadable files
-      }
-    }
+  const files = effectiveFiles(layers, layer =>
+    walkFilesRecursive(path.join(layer.dir, folder), (_p, e) => /\.txt$/i.test(e.name))
+      .map(f => [path.relative(layer.dir, f), f] as [string, string]));
+  for (const file of files.values()) {
+    const text = readUtf8File(file).content.replace(/#[^\r\n]*/g, '');
+    for (const match of text.matchAll(pattern)) ids.add(match[1]);
   }
   return ids;
 }
 
-function scanHistoryCharacterIds(modDir: string, gamePath: string): Set<string> {
-  const ids = new Set<string>();
-  const charRegex = /^([A-Za-z0-9_.-]+)\s*=\s*\{/gm;
-  const dirs = [path.join(modDir, 'history/characters')];
-  if (fs.existsSync(path.join(gamePath, 'history/characters'))) {
-    dirs.push(path.join(gamePath, 'history/characters'));
-  }
-
-  for (const dir of dirs) {
-    if (!fs.existsSync(dir)) continue;
-    const files = walkFilesRecursive(dir, (_p, e) => e.name.toLowerCase().endsWith('.txt'));
-    for (const f of files) {
-      try {
-        const text = readUtf8File(f).content;
-        charRegex.lastIndex = 0;
-        let m: RegExpExecArray | null;
-        while ((m = charRegex.exec(text)) !== null) {
-          ids.add(m[1]);
-        }
-      } catch {
-        // ignore unreadable files
-      }
-    }
-  }
-  return ids;
-}
-
-function analyzeBrokenLinks(modDir: string, gamePath: string): BrokenLinkIssue[] {
+function analyzeBrokenLinks(modDir: string, layers: ModLayer[]): BrokenLinkIssue[] {
   const issues: BrokenLinkIssue[] = [];
 
   // 1. Check event files for trigger_event referencing unknown IDs in the same namespace
@@ -168,7 +117,7 @@ function analyzeBrokenLinks(modDir: string, gamePath: string): BrokenLinkIssue[]
   const hasBookmarks = fs.existsSync(bookmarksDir);
 
   if (hasLanded || hasBookmarks) {
-    const knownTitles = scanLandedTitleIds(modDir, gamePath);
+    const knownTitles = scanDefinitionIds(layers, 'common/landed_titles', /\b([hekdcb]_[A-Za-z0-9_]+)\s*=\s*\{/g);
 
     if (hasLanded) {
       const titleFiles = walkFilesRecursive(landedDir, (_p, e) =>
@@ -216,7 +165,7 @@ function analyzeBrokenLinks(modDir: string, gamePath: string): BrokenLinkIssue[]
 
     // 3. Check bookmarks title / history_id references
     if (hasBookmarks) {
-      const knownChars = scanHistoryCharacterIds(modDir, gamePath);
+      const knownChars = scanDefinitionIds(layers, 'history/characters', /^([A-Za-z0-9_.-]+)\s*=\s*\{/gm);
       const bmFiles = walkFilesRecursive(bookmarksDir, (_p, e) =>
         e.name.toLowerCase().endsWith('.txt')
       );
@@ -262,127 +211,81 @@ function analyzeBrokenLinks(modDir: string, gamePath: string): BrokenLinkIssue[]
   return issues;
 }
 
-export function analyzeModConflicts(modPath: string): ConflictAnalysisReport {
+export function analyzeModConflicts(modPath: string, settings: AnalysisSettings = loadSettings()): ConflictAnalysisReport {
   const startedAt = Date.now();
-  const settings = loadSettings();
-  const ck3Info = validateCk3Install(settings.ck3InstallPath);
-  const gamePath = ck3Info.gamePath;
-  const resolvedMod = path.resolve(modPath);
-
-  if (!fs.existsSync(resolvedMod) || !fs.statSync(resolvedMod).isDirectory()) {
-    throw new Error(`Mod 目录不存在: ${modPath}`);
+  if (!modPath?.trim() || !fs.statSync(modPath, { throwIfNoEntry: false })?.isDirectory()) {
+    throw new Error('Mod 目录不存在，请重新选择。');
   }
 
-  const modFiles = collectModRelativeFiles(resolvedMod);
-  const modFileLowerMap = new Map<string, string>();
-  for (const rel of modFiles) {
-    modFileLowerMap.set(rel.toLowerCase(), rel);
+  const { current, others, layers, scope, notes } = getLoadOrder(modPath, settings);
+  const modFiles = collectModRelativeFiles(current.dir);
+  const own = appearanceFiles(current);
+  const scripts = new Map([[current, own]]);
+  if (own.size) {
+    for (const other of others) scripts.set(other, appearanceFiles(other));
   }
-
+  const index = effectiveFiles(layers, layer => scripts.get(layer) ?? []);
+  const ownIds = new Map<string, string>();
   const conflicts: ModConflictItem[] = [];
-
-  // 1. Check against vanilla CK3 game/ (fast direct existsSync per mod file!)
-  if (fs.existsSync(gamePath)) {
+  for (const data of own.values()) {
+    if (index.get(fileKey(data.rel)) !== data) continue;
+    for (const id of data.ids.keys()) {
+      const key = data.folder + '/' + id;
+      const previous = ownIds.get(key);
+      if (previous) conflicts.push({
+        relativePath: data.rel, otherModId: current.id, otherModName: current.name, otherSource: current.source,
+        severity: 'warning', detail: '当前 Mod 内重复定义了 ID「' + id + '」，另见 ' + previous,
+      });
+      ownIds.set(key, data.rel);
+    }
+  }
+  for (const other of others) {
+    const earlier = other.order !== undefined && (current.order === undefined || other.order < current.order);
+    const later = other.order !== undefined && !earlier;
+    const report = (relativePath: string, detail: string) => {
+      conflicts.push({
+        relativePath, detail, otherModId: other.id, otherModName: other.name,
+        otherSource: other.source, otherOrder: other.order,
+        severity: other.source === 'vanilla' ? 'info' :
+          other.source === 'workshop' && /^(map_data|common\/landed_titles)\//i.test(relativePath) ? 'error' : 'warning',
+      });
+    };
     for (const rel of modFiles) {
-      const vanillaTarget = path.join(gamePath, rel);
-      if (fs.existsSync(vanillaTarget)) {
-        conflicts.push({
-          relativePath: rel,
-          otherModId: 'vanilla',
-          otherModName: `原版 CK3 (${ck3Info.version})`,
-          otherSource: 'vanilla',
-          severity: 'info',
-        });
+      const prefix = !earlier && other.replacePaths.find(p => covers(p, fileKey(rel)));
+      if (prefix) {
+        report(rel, '对方声明 replace_path = "' + prefix + '"，' + (later ? '在当前 Mod 之后加载' : '可能覆盖此文件'));
+      } else if (fs.existsSync(path.join(other.dir, rel))) {
+        report(rel, later ? '同路径，对方后加载' : earlier ? '同路径，当前 Mod 后加载' : '同路径，加载顺序未知');
       }
     }
-  }
-
-  // 2. Check against other local mods in modsDirectory
-  let scannedLocalMods = 0;
-  const modsRoot = path.resolve(settings.modsDirectory);
-  if (fs.existsSync(modsRoot)) {
-    let entries: fs.Dirent[] = [];
-    try {
-      entries = fs.readdirSync(modsRoot, { withFileTypes: true });
-    } catch {
-      entries = [];
-    }
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const otherDir = path.join(modsRoot, entry.name);
-      if (path.resolve(otherDir).toLowerCase() === resolvedMod.toLowerCase()) continue;
-      if (!fs.existsSync(path.join(otherDir, 'descriptor.mod'))) continue;
-      scannedLocalMods++;
-      const otherName = readDescriptorName(otherDir, entry.name);
-      for (const rel of modFiles) {
-        if (fs.existsSync(path.join(otherDir, rel))) {
-          conflicts.push({
-            relativePath: rel,
-            otherModId: entry.name,
-            otherModName: otherName,
-            otherSource: 'local',
-            severity: 'warning',
-          });
+    if (!later) {
+      for (const prefix of current.replacePaths) {
+        if (fs.existsSync(path.join(other.dir, prefix))) {
+          report('descriptor.mod', '当前 Mod 的 replace_path = "' + prefix + '" 涉及对方目录');
         }
       }
     }
-  }
-
-  // 3. Check against Steam Workshop mods in workshopDirectory
-  let scannedWorkshopMods = 0;
-  const workshopRoot = settings.workshopDirectory
-    ? path.resolve(settings.workshopDirectory)
-    : '';
-  if (workshopRoot && fs.existsSync(workshopRoot)) {
-    let entries: fs.Dirent[] = [];
-    try {
-      entries = fs.readdirSync(workshopRoot, { withFileTypes: true });
-    } catch {
-      entries = [];
-    }
-    for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
-      const otherDir = path.join(workshopRoot, entry.name);
-      if (path.resolve(otherDir).toLowerCase() === resolvedMod.toLowerCase()) continue;
-      scannedWorkshopMods++;
-      let otherNameCache: string | null = null;
-      for (const rel of modFiles) {
-        if (fs.existsSync(path.join(otherDir, rel))) {
-          if (otherNameCache === null) {
-            otherNameCache = readDescriptorName(otherDir, entry.name);
-          }
-          const isMapOrTitles =
-            rel.toLowerCase().startsWith('map_data/') ||
-            rel.toLowerCase().startsWith('common/landed_titles/');
-          conflicts.push({
-            relativePath: rel,
-            otherModId: entry.name,
-            otherModName: otherNameCache,
-            otherSource: 'workshop',
-            severity: isMapOrTitles ? 'error' : 'warning',
-          });
-        }
+    for (const data of scripts.get(other)?.values() ?? []) {
+      if (other.order !== undefined && index.get(fileKey(data.rel)) !== data) continue;
+      for (const id of data.ids.keys()) {
+        const rel = ownIds.get(data.folder + '/' + id);
+        if (!rel || fileKey(rel) === fileKey(data.rel)) continue;
+        report(rel, '不同文件定义了相同 ID「' + id + '」，对方文件 ' + data.rel);
       }
     }
   }
 
-  // 4. Internal broken-link checks
-  const brokenLinks = analyzeBrokenLinks(resolvedMod, gamePath);
-
-  // Sort conflicts: error -> warning -> info
+  const brokenLinks = analyzeBrokenLinks(current.dir, layers);
+  if (own.size) brokenLinks.push(...appearanceBrokenLinks(index, own));
   const sevRank = { error: 0, warning: 1, info: 2 };
-  conflicts.sort((a, b) => {
-    const r = sevRank[a.severity] - sevRank[b.severity];
-    if (r !== 0) return r;
-    return a.relativePath.localeCompare(b.relativePath, 'en');
-  });
+  conflicts.sort((a, b) => sevRank[a.severity] - sevRank[b.severity] ||
+    a.relativePath.localeCompare(b.relativePath, 'en'));
 
   return {
-    conflicts,
-    brokenLinks,
+    scope, notes, currentOrder: current.order, conflicts, brokenLinks,
     scannedModFiles: modFiles.length,
-    scannedWorkshopMods,
-    scannedLocalMods,
+    scannedWorkshopMods: others.filter(layer => layer.source === 'workshop').length,
+    scannedLocalMods: others.filter(layer => layer.source === 'local').length,
     durationMs: Date.now() - startedAt,
   };
 }

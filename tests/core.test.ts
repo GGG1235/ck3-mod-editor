@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { describe, it } from 'node:test';
+import { itWithGameFile, itWithWorkshopFile } from './ck3Fixtures';
 
 import {
   STANDARD_MOD_FOLDERS,
@@ -32,9 +32,6 @@ import {
   validateLocalizationSyntax,
   validateModDescriptor,
 } from '../src/core/index';
-
-const CK3_GAME_DIR = 'E:\\Steam\\steamapps\\common\\Crusader Kings III\\game';
-const WORKSHOP_DIR = 'E:\\Steam\\steamapps\\workshop\\content\\1158310';
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -383,8 +380,7 @@ describe('Validator Error Detection', () => {
 });
 
 describe('DDS Pure-TS Decoder & PNG Encoder', () => {
-  it('decodes real vanilla CK3 BGRA32, DXT5, and DXT1 .dds assets to valid PNGs', () => {
-    const bgraPath = path.join(CK3_GAME_DIR, 'gfx/interface/icons/traits/administrator.dds');
+  itWithGameFile('decodes vanilla BGRA32 as PNG', 'gfx/interface/icons/traits/administrator.dds', bgraPath => {
     const bgraBuf = fs.readFileSync(bgraPath);
     const bgraInfo = decodeDdsFileInfo(bgraBuf);
     assert.equal(bgraInfo.width, 120);
@@ -393,19 +389,18 @@ describe('DDS Pure-TS Decoder & PNG Encoder', () => {
     assert.ok(bgraInfo.dataUrl.startsWith('data:image/png;base64,'));
     const bgraPng = decodeDdsToPngBuffer(bgraBuf).png;
     assert.deepEqual(bgraPng.subarray(0, 8), PNG_MAGIC);
+  });
 
-    const dxt5Path = path.join(
-      CK3_GAME_DIR,
-      'gfx/interface/icons/traits/adopted_no_inheritance.dds'
-    );
+  itWithGameFile('decodes vanilla DXT5 as PNG', 'gfx/interface/icons/traits/adopted_no_inheritance.dds', dxt5Path => {
     const dxt5Buf = fs.readFileSync(dxt5Path);
     const dxt5Info = decodeDdsFileInfo(dxt5Buf);
     assert.equal(dxt5Info.width, 120);
     assert.equal(dxt5Info.height, 120);
     assert.equal(dxt5Info.format, 'DXT5');
     assert.ok(dxt5Info.dataUrl.startsWith('data:image/png;base64,'));
+  });
 
-    const dxt1Path = path.join(CK3_GAME_DIR, 'gfx/interface/illustrations/decisions/concerted.dds');
+  itWithGameFile('decodes vanilla DXT1 as PNG', 'gfx/interface/illustrations/decisions/concerted.dds', dxt1Path => {
     const dxt1Buf = fs.readFileSync(dxt1Path);
     const dxt1Result = decodeDdsToPngBuffer(dxt1Buf);
     assert.equal(dxt1Result.width, 1100);
@@ -449,15 +444,27 @@ describe('DDS Pure-TS Decoder & PNG Encoder', () => {
       height: 4,
       pfFlags: 0x04,
       fourCC: 'DX10',
-      dxgiFormat: 98, // BC7
+      dxgiFormat: 0, // DXGI_FORMAT_UNKNOWN
     });
     assert.throws(() => decodeDds(unsupported), /Unsupported DDS DX10/);
+  });
+
+  it('decodes BC7 UNORM and SRGB at mip 0 and rejects truncated blocks', () => {
+    for (const dxgiFormat of [98, 99]) {
+      const header = createSyntheticDdsHeader({ width: 4, height: 4, pfFlags: 4, fourCC: 'DX10', dxgiFormat });
+      const white = Buffer.alloc(16, 255);
+      white[0] = 0xc0; // mode 6, both RGBA endpoints and both p-bits set to 1s
+      const result = decodeDds(Buffer.concat([header, white]));
+      assert.equal(result.format, 'BC7');
+      assert.deepEqual(result.rgba, new Uint8Array(4 * 4 * 4).fill(255));
+      assert.throws(() => decodeDds(Buffer.concat([header, white.subarray(1)])), /end of BC7/);
+    }
   });
 });
 
 describe('Real Vanilla CK3 & Workshop Mod Integration (READ-ONLY)', () => {
-  it('parses vanilla 00_traits.txt cleanly', () => {
-    const raw = fs.readFileSync(path.join(CK3_GAME_DIR, 'common/traits/00_traits.txt'), 'utf-8');
+  itWithGameFile('parses vanilla 00_traits.txt cleanly', 'common/traits/00_traits.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const result = parseTraitsFile(raw);
     assert.equal(result.issues.length, 0);
     assert.ok(result.entries.length > 200, `Expected >200 traits, got ${result.entries.length}`);
@@ -465,38 +472,31 @@ describe('Real Vanilla CK3 & Workshop Mod Integration (READ-ONLY)', () => {
     assert.ok(result.header['@pos_compat_high'] !== undefined);
   });
 
-  it('parses vanilla 00_dynasty_decisions.txt cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'common/decisions/00_dynasty_decisions.txt'),
-      'utf-8'
-    );
+  itWithGameFile('parses vanilla dynasty decisions', 'common/decisions/00_dynasty_decisions.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const result = parseDecisionsFile(raw);
     assert.equal(result.issues.length, 0);
     assert.ok(result.entries.length > 0);
     assert.ok(result.entries.some((d) => d.id === 'create_cadet_branch_decision'));
   });
 
-  it('parses vanilla blackmail_events.txt and 00_activity_feast_modifiers.txt cleanly', () => {
-    const evRaw = fs.readFileSync(path.join(CK3_GAME_DIR, 'events/blackmail_events.txt'), 'utf-8');
+  itWithGameFile('parses vanilla blackmail events', 'events/blackmail_events.txt', file => {
+    const evRaw = fs.readFileSync(file, 'utf-8');
     const ev = parseEventsFile(evRaw);
     assert.equal(ev.issues.length, 0);
     assert.equal(ev.namespace, 'blackmail');
     assert.ok(ev.events.some((e) => e.id === 'blackmail.0001'));
+  });
 
-    const modRaw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'common/modifiers/00_activity_feast_modifiers.txt'),
-      'utf-8'
-    );
+  itWithGameFile('parses vanilla feast modifiers', 'common/modifiers/00_activity_feast_modifiers.txt', file => {
+    const modRaw = fs.readFileSync(file, 'utf-8');
     const mod = parseModifiersFile(modRaw);
     assert.equal(mod.issues.length, 0);
     assert.ok(mod.entries.length > 10);
   });
 
-  it('parses vanilla traits_l_simp_chinese.yml cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'localization/simp_chinese/traits_l_simp_chinese.yml'),
-      'utf-8'
-    );
+  itWithGameFile('parses vanilla Chinese traits', 'localization/simp_chinese/traits_l_simp_chinese.yml', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const loc = parseLocalizationYml(raw, 'simp_chinese');
     assert.equal(loc.hasBom, true);
     assert.equal(loc.language, 'simp_chinese');
@@ -505,22 +505,20 @@ describe('Real Vanilla CK3 & Workshop Mod Integration (READ-ONLY)', () => {
     assert.equal(entry?.value, '业余阴谋家');
   });
 
-  it('parses a real Steam Workshop mod descriptor and script (3292872418 worldtrait)', () => {
-    const modDir = path.join(WORKSHOP_DIR, '3292872418');
-    const descRaw = fs.readFileSync(path.join(modDir, 'descriptor.mod'), 'utf-8');
+  itWithWorkshopFile('parses the worldtrait descriptor', '3292872418/descriptor.mod', file => {
+    const descRaw = fs.readFileSync(file, 'utf-8');
     const desc = parseModDescriptor(descRaw);
     assert.equal(desc.name, 'worldtrait');
     assert.equal(desc.remoteFileId, '3292872418');
     assert.ok(desc.tags.length > 0);
     assert.equal(validateModDescriptor(descRaw).filter((i) => i.severity === 'error').length, 0);
+  });
 
-    const decisionPath = path.join(modDir, 'common/decisions/banshenzhiyu.txt');
-    if (fs.existsSync(decisionPath)) {
-      const decRaw = fs.readFileSync(decisionPath, 'utf-8');
-      const dec = parseDecisionsFile(decRaw);
-      assert.ok(dec.entries.length >= 1);
-      assert.equal(dec.issues.filter((i) => i.severity === 'error').length, 0);
-    }
+  itWithWorkshopFile('parses a worldtrait decision', '3292872418/common/decisions/banshenzhiyu.txt', file => {
+    const decRaw = fs.readFileSync(file, 'utf-8');
+    const dec = parseDecisionsFile(decRaw);
+    assert.ok(dec.entries.length >= 1);
+    assert.equal(dec.issues.filter((i) => i.severity === 'error').length, 0);
   });
 });
 

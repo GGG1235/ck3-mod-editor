@@ -18,7 +18,19 @@
 - **事件编辑器 (`events`)**：命名空间、立绘、`trigger` / `immediate`、动态增删改选项，以及交互式 **SVG 事件流向图**（自动解析 `trigger_event` 跳转关系）
 - **修正编辑器 (`common/modifiers`)**：支持原版修正属性自动补全、图标选择、内联本地化
 - **双语本地化管理 (`localization/`)**：`l_simp_chinese` / `l_english` 并排编辑、缺失筛选、快捷插入 `#P` / `#N` / `#high` / `[ROOT.Char.GetFirstName]`；保存时强制写入 **UTF-8 BOM (`EF BB BF`)**，确保 CK3 正常加载
-- **源码与原版浏览器**：Mod 文件树编辑 + 实时 Clausewitz/YML 语法校验；只读浏览原版 `game/` 目录并一键复制到当前 Mod
+- **族群与文化** 支持按族群或文化 ID 选择定义，编辑基因模板、区间、肤色等颜色坐标和权重。表单保留重复权重、脚本变量和未编辑字段。占比仅统计当前权重组，不展开继承模板。
+- **源码与原版浏览器** 索引整个 `game/`，可按分类、路径或文本内容搜索并翻页。支持同路径原版逐行对比（含未保存编辑），脚本语法检查，以及族群引用、基因和数值范围诊断。二进制资源按原始字节复制。
+- **文件保护** 源码页保存前检查文件是否被外部修改和脚本是否有错误。覆盖前保留同目录下的 `.bak`，每次覆盖更新这份备份。保存使用临时文件替换，切换页面、Mod 或关闭窗口时会提醒未保存的修改。
+
+### 只修改一个文化的外观
+
+以 CK3 1.21.2 的 `han` 为例，多个文化会引用同一个 `asian_han_chinese` 族群。直接修改该族群会影响其他引用它的文化。
+
+1. 在工作台选择或创建目标 Mod，打开「族群与文化」，选择原版 `01_ethnicities_asian_han_chinese.txt`。
+2. 输入未占用的 ID，例如 `my_han`，点击「另存为独立族群」。编辑器会新建 `common/ethnicities/zz_my_han.txt`。调整所需的权重、区间或颜色后保存。
+3. 点击「查找原版引用」，选择 `common/culture/cultures/00_chinese.txt`。优先「打开已有副本」，没有副本时点「复制到当前 Mod」。
+4. 选择文化 `han`，在对应的 `asian_han_chinese` 行点击「使用新族群」。用「对比原版」检查改动，再点「保存文件」。如果已经关闭创建提示，也可手动填写新族群 ID。
+5. 执行冲突检测。文化文件仍是整份覆盖，其他 Mod 若修改同一路径，需手动合并改动。最终外观需在游戏中检查新生成的人物。
 
 ### 超大型总转换工坊
 - **头衔树编辑器 (`common/landed_titles`)**：6 级（`h_ / e_ / k_ / d_ / c_ / b_`）折叠树、RGB 色块预览、搜索、增删子节点，保留未知脚本块（`extraRaw`）
@@ -31,11 +43,11 @@
   - 滚轮以光标为中心缩放、拖拽平移、悬停显示省份 ID/名称/RGB/头衔/文化/宗教
   - 省份画笔（查看/吸管、平移、1–24px 硬边涂色、15 步局部 Undo）、新建省份并自动分配唯一 RGB、右侧直接修改 `definition.csv` 与 `history/provinces`
 - **3D 模型与人物基因工坊 (`gfx/models` & `common/dna_data`)**：
-  - 纯 TypeScript **Paradox 二进制 `@@b@` `.mesh` 解析器** + **Three.js WebGL 实时视口**（旋转/平移/缩放、实体/线框/贴图切换、自动检索并解码 `.dds` 漫反射贴图、骨骼/Locator 查看）
-  - 支持一键导出 Wavefront **`.obj`**（便于导入 Blender 编辑）
-  - `.asset` 实体（`pdxmesh` / `entity`）可视化编辑
-  - 人物基因 DNA（`hair_color` / `skin_color` / `eye_color` 色盘与 0–255 滑块）
-- **冲突与断链检测**：一键对比当前 Mod 与原版 `game/`、其他本地 Mod 及 Steam 创意工坊 Mod 的文件覆盖冲突，并检查内部断链（同命名空间 `trigger_event`、头衔 `capital`/`province`、剧本 `title`/`history_id`）
+  - TypeScript 解析 Paradox 二进制 `@@b@` 模型。Three.js 视口支持旋转、平移、缩放、线框和贴图，优先匹配 `.asset` 中各材质的纹理，标记按文件名推测的贴图。DDS 解码支持 BC7。
+  - 支持导出静态 Wavefront **`.obj`**，暂不支持生成或回写 `.mesh`，也不模拟游戏中的完整人物面部变形与着色。
+  - `.asset` 实体（`pdxmesh` / `entity`）可视化编辑，按形状名和索引选择材质分块，分别修改纹理。
+  - 人物 DNA 支持 0–255 基因滑块，保存时保留未编辑的肖像字段。结构化编辑会重新排版脚本，若需保留原始排版和注释请使用源码编辑。
+- **冲突与断链检测** 检查文件覆盖、同名定义、`replace_path`、文化引用缺失族群，以及事件、头衔和剧本断链。优先按 `dlc_load.json` 的启用顺序分析，未启用的当前项目按末尾追加预览。无法读取有效列表时会明确提示，按已安装目录比较文件冲突，仅用原版和当前 Mod 检查族群引用。
 - **快捷启动器**：顶部栏一键启动 CK3 正常模式、`-debug_mode` 调试模式、`-mapeditor` 官方地图编辑器
 
 ---
@@ -64,7 +76,7 @@ E:\ck3-mod-editor\
 │   │   ├── index.ts
 │   │   ├── clausewitz\        # Lexer / Parser / Serializer / Validator
 │   │   ├── localization\      # UTF-8 BOM .yml 解析与序列化
-│   │   ├── dds\               # 纯 TS DDS(DXT1/3/5/BGRA/DX10) → PNG 解码
+│   │   ├── dds\               # DDS(DXT1/3/5/BGRA/DX10/BC7) → PNG 解码
 │   │   ├── map\               # definition.csv 与唯一省份 RGB 分配
 │   │   ├── models\            # 二进制 .mesh 解析 / .obj 导出 / .asset & DNA
 │   │   ├── world\             # landed_titles / bookmarks / history
@@ -89,6 +101,12 @@ E:\ck3-mod-editor\
 │       ├── views\             # 全部编辑器页面
 │       └── utils\             # CK3 预设常量与本地化同步工具
 └── tests\
+    ├── appearance.test.ts     # 族群表单、原版检索、独立文化引用与写入保护
+    ├── conflictAnalysis.test.ts # 覆盖顺序与族群断链
+    ├── dnaRoundtrip.test.ts   # DNA 与多材质编辑
+    ├── editor.test.ts         # 切换编辑页面和 Mod 的交互测试
+    ├── meshTextures.test.ts   # 材质匹配和贴图解码
+    ├── ck3Fixtures.ts         # 本机测试资源查找
     ├── core.test.ts           # 基础脚本、本地化、DDS 及真实 Mod 集成测试
     └── totalConversion.test.ts# 头衔/剧本/历史/地图/3D 模型/DNA 集成测试
 ```
@@ -131,7 +149,7 @@ npm run build       # 构建 Electron 主进程与 Vite 渲染层
 npm start           # 启动已构建的桌面应用
 ```
 
-> **提示**：`tests/core.test.ts` 与 `tests/totalConversion.test.ts` 会只读校验本机安装的 CK3 原版文件（如 `E:\Steam\steamapps\common\Crusader Kings III\game`）及创意工坊目录，若你的游戏安装在其他盘符，请按需调整测试或设置页路径。
+> **提示** 应用更新后执行 `npm install` 和 `npm run build` 再启动。原版和创意工坊资源仅用于只读测试，缺失的样本会跳过。`tests/core.test.ts` 与 `tests/totalConversion.test.ts` 优先使用环境变量 `CK3_GAME_DIR`（指向安装目录内的 `game`）和 `CK3_WORKSHOP_DIR`（指向 `workshop/content/1158310`），未设置时读取本机配置及默认目录。原版浏览器集成测试使用应用设置中的安装路径。
 
 ---
 

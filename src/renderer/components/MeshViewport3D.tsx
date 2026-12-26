@@ -38,24 +38,11 @@ function disposeObject3D(obj: THREE.Object3D): void {
     }
     const mat = anyChild.material;
     if (Array.isArray(mat)) {
-      mat.forEach((m) => disposeMaterial(m));
+      mat.forEach((m) => m.dispose());
     } else if (mat) {
-      disposeMaterial(mat);
+      mat.dispose();
     }
   });
-}
-
-function disposeMaterial(mat: THREE.Material): void {
-  const std = mat as THREE.MeshStandardMaterial;
-  if (std.map) {
-    std.map.dispose();
-    std.map = null;
-  }
-  if (std.normalMap) {
-    std.normalMap.dispose();
-    std.normalMap = null;
-  }
-  mat.dispose();
 }
 
 export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
@@ -89,7 +76,6 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
   const modelGroupRef = useRef<THREE.Group | null>(null);
   const locatorGroupRef = useRef<THREE.Group | null>(null);
   const gridRef = useRef<THREE.GridHelper | null>(null);
-  const loadedTextureRef = useRef<THREE.Texture | null>(null);
 
   const orbitRef = useRef<OrbitState>({
     theta: 0.72,
@@ -286,10 +272,6 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
       dom.removeEventListener('wheel', onWheel);
       dom.removeEventListener('contextmenu', onContextMenu);
 
-      if (loadedTextureRef.current) {
-        loadedTextureRef.current.dispose();
-        loadedTextureRef.current = null;
-      }
       disposeObject3D(modelGroup);
       disposeObject3D(locatorGroup);
       grid.geometry.dispose();
@@ -346,10 +328,6 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
       locatorGroup.remove(child);
       disposeObject3D(child);
     }
-    if (loadedTextureRef.current) {
-      loadedTextureRef.current.dispose();
-      loadedTextureRef.current = null;
-    }
 
     if (!mesh || mesh.subMeshes.length === 0) {
       grid.position.set(0, 0, 0);
@@ -357,11 +335,9 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
       return;
     }
 
-    const buildSceneMeshes = (texture: THREE.Texture | null) => {
-      if (cancelled || !modelGroupRef.current || !locatorGroupRef.current) {
-        if (texture) texture.dispose();
-        return;
-      }
+    const textures = new Map<string, THREE.Texture>();
+    const buildSceneMeshes = () => {
+      if (cancelled || !modelGroupRef.current || !locatorGroupRef.current) return;
 
       const rawBox = new THREE.Box3();
       const subMeshEntries: Array<{ geo: THREE.BufferGeometry; name: string }> = [];
@@ -394,14 +370,16 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
           rawBox.union(geo.boundingBox);
         }
 
-        const useTextured = activeMode === 'textured' && texture !== null;
+        const texture = sm.diffuseTexture ? textures.get(sm.diffuseTexture) : undefined;
         const mat = new THREE.MeshStandardMaterial({
-          color: useTextured
+          color: texture
             ? 0xffffff
             : activeMode === 'wireframe'
               ? 0xd4af37
               : 0xb9b09c,
-          map: useTextured ? texture : null,
+          map: texture ?? null,
+          // Approximate the cutout on hair cards without clipping opaque hair or skin.
+          alphaTest: texture && /^portrait_(?:anisotropic_)?hair(?:_transparency_hack)?$/.test(sm.materialName ?? '') ? 0.3 : 0,
           metalness: activeMode === 'solid' ? 0.35 : 0.15,
           roughness: activeMode === 'solid' ? 0.52 : 0.65,
           wireframe: activeMode === 'wireframe',
@@ -472,34 +450,30 @@ export const MeshViewport3D: React.FC<MeshViewport3DProps> = ({
       applyOrbit();
     };
 
-    if (activeMode === 'textured' && mesh.diffuseDataUrl) {
+    if (activeMode === 'textured' && mesh.diffusePath && mesh.diffuseDataUrl) {
       const loader = new THREE.TextureLoader();
-      loader.load(
-        mesh.diffuseDataUrl,
-        (tex) => {
-          if (cancelled) {
-            tex.dispose();
-            return;
-          }
-          tex.colorSpace = THREE.SRGBColorSpace;
-          tex.flipY = flipUvY;
-          tex.wrapS = THREE.RepeatWrapping;
-          tex.wrapT = THREE.RepeatWrapping;
-          tex.needsUpdate = true;
-          loadedTextureRef.current = tex;
-          buildSceneMeshes(tex);
-        },
-        undefined,
-        () => {
-          buildSceneMeshes(null);
+      const previews = { ...mesh.additionalDiffuseTextures, [mesh.diffusePath]: mesh.diffuseDataUrl };
+      void Promise.all(Object.entries(previews).map(async ([path, dataUrl]) => {
+        const tex = await loader.loadAsync(dataUrl).catch(() => null);
+        if (!tex) return; // Only this material falls back to solid.
+        if (cancelled) {
+          tex.dispose();
+          return;
         }
-      );
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.flipY = flipUvY;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.needsUpdate = true;
+        textures.set(path, tex);
+      })).then(buildSceneMeshes);
     } else {
-      buildSceneMeshes(null);
+      buildSceneMeshes();
     }
 
     return () => {
       cancelled = true;
+      // Materials can share a map, so the owning effect disposes each map once.
+      textures.forEach(tex => tex.dispose());
     };
   }, [mesh, activeMode, flipUvY]);
 

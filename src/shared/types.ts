@@ -184,6 +184,7 @@ export interface FileReadResult {
 
 export interface FileWriteInput {
   modPath: string;
+  expectedModifiedAt?: number;
   relativePath: string;
   content: string;
   bom?: boolean;
@@ -193,6 +194,7 @@ export interface FileWriteInput {
 }
 
 export interface FileWriteResult {
+  modifiedAt?: number;
   success: boolean;
   relativePath: string;
   absolutePath: string;
@@ -218,6 +220,7 @@ export interface DeleteFileResult {
 export type ValidateFileType = 'clausewitz' | 'localization' | 'descriptor' | 'auto';
 
 export interface ValidateContentInput {
+  modPath?: string;
   content: string;
   fileType?: ValidateFileType;
   relativePath?: string;
@@ -577,6 +580,14 @@ export interface SaveLocalizationResult {
 // ---------------------------------------------------------------------------
 
 export type VanillaCategory =
+  | 'ethnicities'
+  | 'cultures'
+  | 'genes'
+  | 'dna'
+  | 'portraits'
+  | 'assets'
+  | 'models'
+  | 'history'
   | 'traits'
   | 'decisions'
   | 'events'
@@ -620,6 +631,7 @@ export interface VanillaIndex {
 }
 
 export interface ListVanillaFilesInput {
+  searchContent?: boolean;
   category?: VanillaCategory | 'all';
   subPath?: string;
   search?: string;
@@ -643,6 +655,7 @@ export interface CopyVanillaToModInput {
 }
 
 export interface CopyVanillaToModResult {
+  backupPath?: string;
   success: boolean;
   sourcePath: string;
   targetPath: string;
@@ -914,6 +927,9 @@ export interface UpdateProvinceHistoryInput {
 
 export interface PdxSubMesh {
   name: string;
+  /** The .asset meshsettings key uses the unsuffixed shape and its local material index. */
+  shapeName: string;
+  materialIndex: number;
   positions: number[];
   normals: number[];
   uvs: number[];
@@ -942,6 +958,8 @@ export interface PdxMeshData {
   triangleCount: number;
   diffuseDataUrl?: string;
   diffusePath?: string;
+  /** Additional PNG previews by resolved path. The first preview is kept above for the inspector. */
+  additionalDiffuseTextures?: Record<string, string>;
   warnings?: string[];
 }
 
@@ -974,7 +992,8 @@ export interface AssetEntityEntry {
   name: string;
   pdxmesh?: string;
   scale?: number;
-  locators?: Record<string, string>;
+  /** Repeated locator names can have different positions. Keep their order. */
+  locators?: Array<{ name: string; extraRaw?: string }>;
   extraRaw?: string;
 }
 
@@ -992,6 +1011,7 @@ export interface SaveAssetInput {
   modPath: string;
   relativePath: string;
   data: AssetFileData;
+  overwrite?: boolean;
   backup?: boolean;
 }
 
@@ -1008,6 +1028,10 @@ export interface DnaEntry {
   enabled?: boolean;
   type?: string;
   genes: DnaGeneValue[];
+  portraitExtraRaw?: string;
+  genesExtraRaw?: string;
+  /** Entries with a DNA string need no synthetic portrait_info block. */
+  hasGenesBlock?: boolean;
   extraRaw?: string;
 }
 
@@ -1016,6 +1040,7 @@ export interface DnaFileData {
   source: 'mod' | 'vanilla';
   entries: DnaEntry[];
   header: Record<string, string>;
+  extraRaw?: string;
   rawContent: string;
   issues: ValidationIssue[];
 }
@@ -1025,6 +1050,9 @@ export interface SaveDnaInput {
   relativePath: string;
   entries: DnaEntry[];
   header?: Record<string, string>;
+  extraRaw?: string;
+  rawContent?: string;
+  overwrite?: boolean;
   backup?: boolean;
 }
 
@@ -1053,11 +1081,14 @@ export interface ModConflictItem {
   otherModId: string;
   otherModName: string;
   otherSource: 'vanilla' | 'workshop' | 'local';
+  otherOrder?: number;
+  detail: string;
   severity: ValidationSeverity;
 }
 
 export interface BrokenLinkIssue {
   file: string;
+  line?: number;
   category: string;
   reference: string;
   message: string;
@@ -1065,6 +1096,9 @@ export interface BrokenLinkIssue {
 }
 
 export interface ConflictAnalysisReport {
+  scope: 'enabled' | 'preview' | 'installed';
+  currentOrder?: number;
+  notes: string[];
   conflicts: ModConflictItem[];
   brokenLinks: BrokenLinkIssue[];
   scannedModFiles: number;

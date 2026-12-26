@@ -1,5 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import type { FileTreeNode } from '../shared/types';
 
 /** Convert Windows/native path separators to forward slashes (for CK3 scripts & IPC). */
@@ -43,6 +44,31 @@ export function isStrictlyInside(parentDir: string, targetPath: string): boolean
   return normTarget.startsWith(parentWithSep) && normTarget !== normParent;
 }
 
+/** A missing selection must never resolve to the Electron working directory. */
+export function resolveModWritePath(modPath: string, relativePath: string): string {
+  if (!modPath?.trim() || !path.isAbsolute(modPath)) {
+    throw new Error('请先选择一个有效的 Mod。');
+  }
+  const root = path.resolve(modPath);
+  const descriptors = [path.join(root, 'descriptor.mod'), root + '.mod'];
+  if (!fs.statSync(root, { throwIfNoEntry: false })?.isDirectory() ||
+      !descriptors.some(file => fs.statSync(file, { throwIfNoEntry: false })?.isFile())) {
+    throw new Error('Mod 目录已失效或缺少描述符，请重新选择。');
+  }
+  if (!relativePath?.trim() || path.isAbsolute(relativePath) || relativePath.includes(':')) {
+    throw new Error('请使用 Mod 内的相对路径。');
+  }
+  const target = resolveSafeChildPath(root, relativePath);
+  if (!isStrictlyInside(root, target)) throw new Error('不能写入 Mod 根目录。');
+  // A junction below the Mod can redirect even a lexically safe path.
+  for (let current = target; isStrictlyInside(root, current); current = path.dirname(current)) {
+    if (fs.lstatSync(current, { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error('不能通过符号链接或目录联接写入 Mod。');
+    }
+  }
+  return target;
+}
+
 /** Read a UTF-8 text file and detect BOM & dominant line ending. */
 export function readUtf8File(absolutePath: string): {
   content: string;
@@ -68,13 +94,24 @@ export function readUtf8File(absolutePath: string): {
   };
 }
 
+/** Stage in the same directory so a failed write doesn't truncate the previous file. */
+export function replaceFileAtomic(target: string, stage: (temp: string) => void): void {
+  const temp = path.join(path.dirname(target), '.' + randomUUID() + '.tmp');
+  try {
+    stage(temp);
+    fs.renameSync(temp, target);
+  } finally {
+    if (fs.existsSync(temp)) fs.unlinkSync(temp);
+  }
+}
+
 /** Create a `.bak` backup copy if the target file exists. */
 export function maybeBackupFile(absolutePath: string, enabled?: boolean): string | undefined {
   if (!enabled || !fs.existsSync(absolutePath)) {
     return undefined;
   }
   const backupPath = `${absolutePath}.bak`;
-  fs.copyFileSync(absolutePath, backupPath);
+  replaceFileAtomic(backupPath, temp => fs.copyFileSync(absolutePath, temp, fs.constants.COPYFILE_EXCL));
   return backupPath;
 }
 
@@ -97,7 +134,7 @@ export function writeUtf8File(
 
   const finalText = options.bom ? `\uFEFF${normalized}` : normalized;
   const buffer = Buffer.from(finalText, 'utf-8');
-  fs.writeFileSync(absolutePath, buffer);
+  replaceFileAtomic(absolutePath, temp => fs.writeFileSync(temp, buffer, { flag: 'wx' }));
   return { bytesWritten: buffer.byteLength, backupPath };
 }
 

@@ -23,6 +23,7 @@ import type {
 
 export interface MapEditorViewProps {
   modPath: string;
+  onDirtyChange?: (dirty: boolean) => void;
   onNotify?: (type: 'success' | 'error' | 'info' | 'warning', message: string) => void;
 }
 
@@ -87,7 +88,7 @@ function allocateUniqueRgb(existing: MapProvinceDef[]): [number, number, number]
   return [123, 45, 210];
 }
 
-export const MapEditorView: React.FC<MapEditorViewProps> = ({ modPath, onNotify }) => {
+export const MapEditorView: React.FC<MapEditorViewProps> = ({ modPath, onNotify, onDirtyChange }) => {
   const notify = useCallback(
     (type: 'success' | 'error' | 'info' | 'warning', message: string) => {
       onNotify?.(type, message);
@@ -105,6 +106,7 @@ export const MapEditorView: React.FC<MapEditorViewProps> = ({ modPath, onNotify 
   const [savingMap, setSavingMap] = useState(false);
   const [savingHistory, setSavingHistory] = useState(false);
   const [dirtyMap, setDirtyMap] = useState(false);
+  useEffect(() => onDirtyChange?.(dirtyMap), [dirtyMap, onDirtyChange]);
 
   const [tool, setTool] = useState<MapTool>('inspect');
   const [brushRadius, setBrushRadius] = useState<number>(6);

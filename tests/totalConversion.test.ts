@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { describe, it } from 'node:test';
+import { itWithGameFile } from './ck3Fixtures';
 
 import {
   COMMON_REPLACE_PATH_PRESETS,
@@ -28,8 +28,6 @@ import {
   serializeLandedTitlesFile,
   serializeModDescriptor,
 } from '../src/core/index';
-
-const CK3_GAME_DIR = 'E:\\Steam\\steamapps\\common\\Crusader Kings III\\game';
 
 describe('Descriptor replace_path & dependencies (v0.2)', () => {
   it('round-trips repeated replace_path entries and dependencies list', () => {
@@ -69,11 +67,8 @@ describe('Descriptor replace_path & dependencies (v0.2)', () => {
 });
 
 describe('Landed Titles 6-tier Hierarchy', () => {
-  it('parses real vanilla 02_china.txt (h_/e_/k_/d_/c_/b_) and round-trips cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'common/landed_titles/02_china.txt'),
-      'utf-8'
-    );
+  itWithGameFile('round-trips six tiers of Chinese titles', 'common/landed_titles/02_china.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseLandedTitlesFile(raw);
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.titles.length > 0);
@@ -104,11 +99,8 @@ describe('Landed Titles 6-tier Hierarchy', () => {
 });
 
 describe('Bookmarks & History Parsers', () => {
-  it('parses real vanilla 00_bookmarks.txt and round-trips cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'common/bookmarks/bookmarks/00_bookmarks.txt'),
-      'utf-8'
-    );
+  itWithGameFile('round-trips vanilla bookmarks', 'common/bookmarks/bookmarks/00_bookmarks.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseBookmarksFile(raw);
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.bookmarks.length > 0);
@@ -125,11 +117,8 @@ describe('Bookmarks & History Parsers', () => {
     assert.equal(reparsed.bookmarks[0].characters[0].historyId, 163101);
   });
 
-  it('parses real vanilla history/characters/afar.txt and round-trips cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'history/characters/afar.txt'),
-      'utf-8'
-    );
+  itWithGameFile('round-trips Afar characters', 'history/characters/afar.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseHistoryCharactersFile(raw);
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.characters.length > 5);
@@ -145,11 +134,8 @@ describe('Bookmarks & History Parsers', () => {
     assert.equal(reparsed.characters[0].religion, 'waaqism_pagan');
   });
 
-  it('parses real vanilla history/titles/00_other_titles.txt and round-trips cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'history/titles/00_other_titles.txt'),
-      'utf-8'
-    );
+  itWithGameFile('round-trips title history', 'history/titles/00_other_titles.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseHistoryTitlesFile(raw);
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.entries.length > 0);
@@ -165,11 +151,8 @@ describe('Bookmarks & History Parsers', () => {
     assert.equal(reparsed.entries[0].changes.length, papal.changes.length);
   });
 
-  it('parses real vanilla history/provinces/k_abyssinia.txt and round-trips cleanly', () => {
-    const raw = fs.readFileSync(
-      path.join(CK3_GAME_DIR, 'history/provinces/k_abyssinia.txt'),
-      'utf-8'
-    );
+  itWithGameFile('round-trips Abyssinian provinces', 'history/provinces/k_abyssinia.txt', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseHistoryProvincesFile(raw);
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.entries.length > 0);
@@ -188,8 +171,8 @@ describe('Bookmarks & History Parsers', () => {
 });
 
 describe('Map definition.csv', () => {
-  it('parses real vanilla definition.csv, allocates unique RGB, and round-trips cleanly', () => {
-    const raw = fs.readFileSync(path.join(CK3_GAME_DIR, 'map_data/definition.csv'), 'utf-8');
+  itWithGameFile('allocates unique RGB and round-trips vanilla provinces', 'map_data/definition.csv', file => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const defs = parseDefinitionCsv(raw);
     assert.ok(defs.length > 10000, `Expected >10000 provinces, got ${defs.length}`);
     assert.equal(defs[0].id, 0);
@@ -208,9 +191,8 @@ describe('Map definition.csv', () => {
 });
 
 describe('Paradox 3D .mesh Parser & OBJ Exporter', () => {
-  it('parses real CK3 .mesh binary and exports valid Wavefront .obj', () => {
-    const rel = 'gfx/models/artifacts/afr/afr_artifact_berber_dagger_01_a.mesh';
-    const buf = fs.readFileSync(path.join(CK3_GAME_DIR, rel));
+  itWithGameFile('exports a vanilla .mesh to OBJ', 'gfx/models/artifacts/afr/afr_artifact_berber_dagger_01_a.mesh', (file, rel) => {
+    const buf = fs.readFileSync(file);
     const mesh = parsePdxMeshBuffer(buf, rel, 'vanilla');
 
     assert.equal(mesh.source, 'vanilla');
@@ -230,9 +212,8 @@ describe('Paradox 3D .mesh Parser & OBJ Exporter', () => {
 });
 
 describe('.asset & DNA Parsers', () => {
-  it('parses real vanilla _city_entities.asset and round-trips cleanly', () => {
-    const rel = 'gfx/models/_city_entities.asset';
-    const raw = fs.readFileSync(path.join(CK3_GAME_DIR, rel), 'utf-8');
+  itWithGameFile('round-trips vanilla city entities', 'gfx/models/_city_entities.asset', (file, rel) => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseAssetFile(raw, rel, 'vanilla');
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.entities.length > 0);
@@ -244,9 +225,8 @@ describe('.asset & DNA Parsers', () => {
     assert.equal(reparsed.entities.length, parsed.entities.length);
   });
 
-  it('parses real vanilla common/dna_data/00_dna.txt and round-trips color + morph genes', () => {
-    const rel = 'common/dna_data/00_dna.txt';
-    const raw = fs.readFileSync(path.join(CK3_GAME_DIR, rel), 'utf-8');
+  itWithGameFile('round-trips color and morph genes', 'common/dna_data/00_dna.txt', (file, rel) => {
+    const raw = fs.readFileSync(file, 'utf-8');
     const parsed = parseDnaFile(raw, rel, 'vanilla');
     assert.equal(parsed.issues.length, 0);
     assert.ok(parsed.entries.length > 10);

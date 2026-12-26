@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { getAppDataDir, resolveProjectRoot } from './settings';
@@ -33,6 +33,17 @@ function createMainWindow(): BrowserWindow {
 
   win.webContents.on('preload-error', (_event, preloadPath, error) => {
     console.error('[preload-error]', preloadPath, error);
+  });
+
+  win.webContents.on('will-prevent-unload', event => {
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'warning',
+      message: '当前编辑还有未保存的更改。',
+      buttons: ['继续编辑', '放弃更改并离开'],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (choice === 1) event.preventDefault();
   });
 
   win.once('ready-to-show', () => {

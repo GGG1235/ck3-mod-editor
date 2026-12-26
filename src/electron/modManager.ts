@@ -58,10 +58,13 @@ import {
   normalizeRelativePath,
   readUtf8File,
   resolveSafeChildPath,
+  resolveModWritePath,
   toPosixPath,
   walkFilesRecursive,
   writeUtf8File,
 } from './fsUtils';
+import { isScriptFile, isTextFile } from '../shared/fileKinds';
+import { validateEthnicityReferences } from './ethnicityValidation';
 import { loadSettings, recordRecentMod } from './settings';
 
 function getEntitySubdir(kind: EntityKind): string {
@@ -396,9 +399,13 @@ export function readModFile(modPath: string, relativePath: string): FileReadResu
   if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) {
     throw new Error(`文件不存在: ${relativePath}`);
   }
+  if (!isTextFile(relativePath)) throw new Error('该文件不支持文本编辑。');
   const info = readUtf8File(absPath);
+  if (info.content.includes('\0') || info.content.includes('\uFFFD')) {
+    throw new Error('文件含二进制数据或无效 UTF-8，禁止以文本方式保存。');
+  }
   const relNorm = normalizeRelativePath(path.relative(modPath, absPath));
-  const issues = validateContent(info.content, 'auto', relNorm, info.hasBom);
+  const issues = validateModContent({ content: info.content, relativePath: relNorm, modPath }, info.hasBom);
 
   return {
     relativePath: relNorm,
@@ -415,35 +422,43 @@ export function readModFile(modPath: string, relativePath: string): FileReadResu
 
 export function writeModFile(input: FileWriteInput): FileWriteResult {
   const settings = loadSettings();
-  const absPath = resolveSafeChildPath(input.modPath, input.relativePath);
+  const absPath = resolveModWritePath(input.modPath, input.relativePath);
   const relNorm = normalizeRelativePath(path.relative(input.modPath, absPath));
   const isYml = relNorm.toLowerCase().endsWith('.yml');
   const bom = input.bom ?? (isYml ? true : undefined);
   const shouldBackup = input.backup ?? settings.autoBackupOnSave;
   const shouldValidate = input.validate ?? settings.autoValidateOnSave;
 
+  if (!isTextFile(relNorm)) throw new Error('该文件不支持文本编辑。');
+  if (input.expectedModifiedAt !== undefined &&
+      fs.statSync(absPath, { throwIfNoEntry: false })?.mtimeMs !== input.expectedModifiedAt) {
+    throw new Error('文件已在外部修改或删除，请先保留当前更改并重新打开文件。');
+  }
+  const issues = shouldValidate
+    ? validateModContent({ content: input.content, relativePath: relNorm, modPath: input.modPath }, bom)
+    : [];
+  if (issues.some(issue => issue.severity === 'error')) {
+    return { success: false, relativePath: relNorm, absolutePath: absPath, bytesWritten: 0, issues };
+  }
   const { bytesWritten, backupPath } = writeUtf8File(absPath, input.content, {
     bom,
     lineEnding: input.lineEnding,
     backup: shouldBackup,
   });
 
-  const issues = shouldValidate
-    ? validateContent(input.content, 'auto', relNorm, bom ?? false)
-    : [];
-
   return {
     success: true,
     relativePath: relNorm,
     absolutePath: absPath,
     bytesWritten,
+    modifiedAt: fs.statSync(absPath).mtimeMs,
     issues,
     backupPath,
   };
 }
 
 export function createModFile(input: CreateFileInput): FileWriteResult {
-  const absPath = resolveSafeChildPath(input.modPath, input.relativePath);
+  const absPath = resolveModWritePath(input.modPath, input.relativePath);
   const relNorm = normalizeRelativePath(path.relative(input.modPath, absPath));
 
   if (input.isDirectory) {
@@ -462,8 +477,13 @@ export function createModFile(input: CreateFileInput): FileWriteResult {
   }
 
   const isYml = relNorm.toLowerCase().endsWith('.yml');
+  if (!isTextFile(relNorm)) throw new Error('仅允许新建可编辑的文本文件。');
   const bom = input.bom ?? isYml;
   const content = input.content ?? '';
+  const issues = content ? validateModContent({ content, relativePath: relNorm, modPath: input.modPath }, bom) : [];
+  if (issues.some(issue => issue.severity === 'error')) {
+    return { success: false, relativePath: relNorm, absolutePath: absPath, bytesWritten: 0, issues };
+  }
   const { bytesWritten } = writeUtf8File(absPath, content, { bom });
 
   return {
@@ -471,12 +491,12 @@ export function createModFile(input: CreateFileInput): FileWriteResult {
     relativePath: relNorm,
     absolutePath: absPath,
     bytesWritten,
-    issues: validateContent(content, 'auto', relNorm, bom),
+    issues,
   };
 }
 
 export function deleteModFile(modPath: string, relativePath: string): DeleteFileResult {
-  const absPath = resolveSafeChildPath(modPath, relativePath);
+  const absPath = resolveModWritePath(modPath, relativePath);
   const relNorm = normalizeRelativePath(path.relative(modPath, absPath));
   if (!isStrictlyInside(modPath, absPath)) {
     throw new Error('不能删除 Mod 根目录本身。');
@@ -484,7 +504,8 @@ export function deleteModFile(modPath: string, relativePath: string): DeleteFile
   if (!fs.existsSync(absPath)) {
     throw new Error(`文件不存在: ${relNorm}`);
   }
-  fs.rmSync(absPath, { recursive: true, force: true });
+  if (!fs.statSync(absPath).isFile()) throw new Error('只能删除单个文件。');
+  fs.unlinkSync(absPath);
   return {
     success: true,
     relativePath: relNorm,
@@ -492,12 +513,13 @@ export function deleteModFile(modPath: string, relativePath: string): DeleteFile
   };
 }
 
-export function validateModContent(input: ValidateContentInput): ValidationIssue[] {
-  return validateContent(
-    input.content,
-    input.fileType ?? 'auto',
-    input.relativePath
-  );
+export function validateModContent(input: ValidateContentInput, hasBom?: boolean): ValidationIssue[] {
+  if (input.relativePath && (!input.fileType || input.fileType === 'auto') && !isScriptFile(input.relativePath)) return [];
+  const issues = validateContent(input.content, input.fileType ?? 'auto', input.relativePath, hasBom);
+  if (input.modPath && input.relativePath && !issues.some(issue => issue.severity === 'error')) {
+    issues.push(...validateEthnicityReferences(input.modPath, input.relativePath, input.content));
+  }
+  return issues;
 }
 
 // ---------------------------------------------------------------------------
